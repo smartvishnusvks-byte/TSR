@@ -1,0 +1,3630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1C7ED6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>TSR Egg Shop</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #F2F6FA;
+      --surface: #FFFFFF;
+      --surface-soft: #F7FAFC;
+      --primary: #1C7ED6;
+      --primary-light: #3898EC;
+      --primary-grad: linear-gradient(135deg, #3898EC 0%, #1C7ED6 100%);
+      --primary-tint: #E7F3FE;
+      --text: #14213D;
+      --text-muted: #6C7A93;
+      --border: #E2E9F2;
+      --success: #0CA678;
+      --success-bg: #E6FCF5;
+      --danger: #F03E3E;
+      --danger-bg: #FFF5F5;
+      --warning: #F59F00;
+      --warning-bg: #FFF9DB;
+      --shadow-card: 0 8px 24px rgba(20, 33, 61, 0.05);
+      --shadow-float: 0 12px 32px rgba(28, 126, 214, 0.16);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --nav-height: 76px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-height) + 24px);
+    }
+
+    /* LOCK SCREEN */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(180deg, #EBF4FD 0%, #F2F6FA 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    #lockScreen.hidden { display: none; }
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+    }
+    .lock-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: var(--primary-grad);
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(28,126,214,0.28);
+    }
+    .egg-glyph {
+      width: 26px;
+      height: 34px;
+      background: #fff;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: relative;
+    }
+    .egg-glyph::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #FCC419;
+      border-radius: 50%;
+      bottom: 6px;
+      left: 8px;
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0 8px;
+      min-height: 18px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.1);
+    }
+    .pin-error {
+      color: var(--danger);
+      font-size: 12px;
+      min-height: 18px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .key-btn {
+      height: 56px;
+      border: none;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .key-btn:active {
+      transform: scale(0.94);
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+    .key-btn.action {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* TOP HEADER */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(242, 246, 250, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 14px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--primary-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(28, 126, 214, 0.22);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+    .sync-dot.offline { background: var(--warning); }
+    .sync-dot.pending { background: var(--primary); }
+    .icon-circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.06);
+    }
+    .icon-circle-btn:active { transform: scale(0.95); }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 6px 16px 24px;
+    }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HERO BLUE BANNER (MATCHING REFERENCE UI) */
+    .hero-banner {
+      background: var(--primary-grad);
+      border-radius: var(--radius-xl);
+      padding: 18px 20px;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-float);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      right: -30px;
+      top: -40px;
+      pointer-events: none;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero-rate-label {
+      font-size: 12px;
+      opacity: 0.88;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .hero-rate-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-top: 2px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .hero-rate-value small {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+    .hero-pill-btn {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .hero-pill-btn.solid {
+      background: #FFFFFF;
+      color: var(--primary);
+      border: none;
+    }
+    .hero-rate-edit-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .hero-rate-edit-row.active { display: flex; }
+    .hero-rate-input {
+      width: 120px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+    }
+    .hero-bottom {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    /* QUICK PILLS ROW */
+    .quick-pills {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .quick-pills::-webkit-scrollbar { display: none; }
+    .chip-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.04);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-btn.primary {
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+
+    /* CARDS & GRIDS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .stat-icon.green { background: var(--success-bg); color: var(--success); }
+    .stat-icon.amber { background: var(--warning-bg); color: var(--warning); }
+    .stat-icon.red { background: var(--danger-bg); color: var(--danger); }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-val {
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 3px;
+      letter-spacing: -0.3px;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    /* CHROME-STYLE TOP TABS */
+    .chrome-tabs {
+      display: flex;
+      background: #E4ECF5;
+      padding: 4px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+    .chrome-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chrome-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 3px 10px rgba(20, 33, 61, 0.08);
+    }
+
+    /* FORMS & INPUTS */
+    .form-group {
+      margin-bottom: 13px;
+      position: relative;
+    }
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .inline-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .input-ctrl {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .input-ctrl:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* SEARCHABLE DROPDOWN */
+    .dropdown-wrap { position: relative; }
+    .dropdown-trigger {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dropdown-trigger.placeholder { color: var(--text-muted); font-weight: 500; }
+    .dropdown-panel {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 500;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(15, 35, 65, 0.16);
+      border: 1px solid var(--border);
+      padding: 10px;
+    }
+    .dropdown-panel.open { display: block; }
+    .dropdown-search {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--primary-light);
+      border-radius: 11px;
+      font-size: 14px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .dropdown-list {
+      max-height: 190px;
+      overflow-y: auto;
+    }
+    .dropdown-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dropdown-item:hover, .dropdown-item:active {
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+
+    /* LIVE BALANCE BADGE */
+    .balance-badge {
+      margin-top: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--primary-tint);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .balance-badge.show { display: flex; }
+    .balance-badge.due { background: var(--warning-bg); color: #B45309; }
+    .balance-badge.clear { background: var(--success-bg); color: var(--success); }
+
+    /* FORMULA CALCULATION BOX */
+    .calc-box {
+      background: linear-gradient(135deg, #F0F7FF 0%, #E7F3FE 100%);
+      border: 1.5px solid #CBE3FC;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .calc-formula {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .calc-total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .calc-total-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .calc-total-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* PAYMENT MODE PILLS */
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .mode-pills.three { grid-template-columns: repeat(3, 1fr); }
+    .mode-pill {
+      padding: 10px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      cursor: pointer;
+    }
+    .mode-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary-grad);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(28, 126, 214, 0.25);
+      margin-top: 6px;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      padding: 11px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-danger {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TRANSACTION LIST ITEMS */
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-left { display: flex; flex-direction: column; gap: 3px; }
+    .tx-party { font-size: 14px; font-weight: 700; }
+    .tx-meta { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .tx-right { text-align: right; }
+    .tx-amt { font-size: 15px; font-weight: 800; }
+    .tx-amt.in { color: var(--success); }
+    .tx-amt.out { color: var(--danger); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .badge-sale { background: var(--success-bg); color: var(--success); }
+    .badge-purchase { background: var(--primary-tint); color: var(--primary); }
+    .badge-pay { background: var(--warning-bg); color: #B45309; }
+    .badge-exp { background: var(--danger-bg); color: var(--danger); }
+
+    /* STATEMENTS TABLE & PINNED FOOTER */
+    .statement-table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+    table.stmt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.stmt-table th {
+      text-align: left;
+      padding: 9px 6px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-weight: 700;
+      border-bottom: 1.5px solid var(--border);
+    }
+    table.stmt-table td {
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    table.stmt-table tr.clickable:active { background: var(--primary-tint); }
+    .num { text-align: right !important; }
+
+    .pinned-footer {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 508px;
+      background: #14213D;
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: 0 10px 28px rgba(20, 33, 61, 0.28);
+      z-index: 90;
+      display: none;
+    }
+    .pinned-footer.show { display: block; }
+    .pinned-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pinned-item small {
+      display: block;
+      font-size: 10px;
+      opacity: 0.72;
+      text-transform: uppercase;
+    }
+    .pinned-item strong {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* FLOATING BOTTOM NAV (MATCHING REFERENCE IMAGE) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 508px;
+      height: 64px;
+      background: var(--surface);
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 30px rgba(20, 33, 61, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 10px;
+      z-index: 150;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-item svg { width: 20px; height: 20px; stroke-width: 2.2; }
+    .nav-item span { display: none; }
+    .nav-item.active {
+      background: var(--primary-tint);
+      color: var(--primary);
+      padding: 8px 15px;
+    }
+    .nav-item.active .nav-icon-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-grad);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-item.active span { display: inline; }
+
+    /* SIDE SLIDE DRAWER */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 800;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 300px;
+      max-width: 85vw;
+      height: 100vh;
+      background: var(--surface);
+      z-index: 850;
+      transition: right 0.25s ease;
+      padding: 22px 18px;
+      overflow-y: auto;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.12);
+    }
+    .side-drawer.open { right: 0; }
+    .drawer-item {
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      background: var(--surface-soft);
+      border-radius: 14px;
+      margin-bottom: 9px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .drawer-item:active { background: var(--primary-tint); color: var(--primary); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 900;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 22px 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.2);
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-soft);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #14213D;
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 99999;
+      transition: transform 0.25s ease;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .warning-banner {
+      background: var(--warning-bg);
+      color: #92400E;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast">Saved</div>
+
+  <!-- LOCK SCREEN -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-logo"><div class="egg-glyph"></div></div>
+      <div style="font-size:20px;font-weight:800;">TSR Egg Shop</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Enter 4-Digit PIN to Unlock</div>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div class="pin-error" id="pinError"></div>
+      <div class="keypad">
+        <button class="key-btn" onclick="pressPin('1')">1</button>
+        <button class="key-btn" onclick="pressPin('2')">2</button>
+        <button class="key-btn" onclick="pressPin('3')">3</button>
+        <button class="key-btn" onclick="pressPin('4')">4</button>
+        <button class="key-btn" onclick="pressPin('5')">5</button>
+        <button class="key-btn" onclick="pressPin('6')">6</button>
+        <button class="key-btn" onclick="pressPin('7')">7</button>
+        <button class="key-btn" onclick="pressPin('8')">8</button>
+        <button class="key-btn" onclick="pressPin('9')">9</button>
+        <button class="key-btn action" onclick="clearPin()">CLEAR</button>
+        <button class="key-btn" onclick="pressPin('0')">0</button>
+        <button class="key-btn action" onclick="backspacePin()">⌫</button>
+      </div>
+      <button id="biometricUnlockBtn" class="btn-secondary" style="width:100%;margin-top:14px;display:none;" onclick="triggerBiometricUnlock()">
+        👆 Unlock with Fingerprint
+      </button>
+    </div>
+  </div>
+
+  <!-- APP HEADER -->
+  <header class="app-header">
+    <div class="brand-wrap">
+      <div class="brand-avatar"><div class="egg-glyph" style="width:18px;height:24px;"></div></div>
+      <div>
+        <div class="brand-title">TSR Egg Shop</div>
+        <div class="brand-sub" id="headerSubtitle">Dashboard Overview</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="sync-pill" id="syncBadge">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Synced</span>
+      </div>
+      <button class="icon-circle-btn" onclick="openDrawer()" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="15" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+
+    <!-- PAGE 1: DASHBOARD -->
+    <section id="page-home" class="page active">
+      <div class="hero-banner">
+        <div class="hero-top">
+          <div>
+            <div class="hero-rate-label">Today's Egg Tray Rate</div>
+            <div class="hero-rate-value" id="heroRateDisplay">₹ 0 <small>/ tray</small></div>
+            <div class="hero-rate-edit-row" id="heroRateEditRow">
+              <input type="number" id="heroRateInput" class="hero-rate-input" placeholder="Rate ₹" step="0.5" />
+              <button class="hero-pill-btn solid" onclick="saveTodaysRate()">Save</button>
+              <button class="hero-pill-btn" onclick="toggleRateEdit(false)">✕</button>
+            </div>
+          </div>
+          <button class="hero-pill-btn" id="editRateToggleBtn" onclick="toggleRateEdit(true)">✎ Edit Rate</button>
+        </div>
+        <div class="hero-bottom">
+          <span id="lastSyncLabel">Last backup: Never</span>
+          <button class="hero-pill-btn solid" onclick="syncNow(true)">☁ Backup Now</button>
+        </div>
+      </div>
+
+      <div class="quick-pills">
+        <button class="chip-btn primary" onclick="openExpenseModal()">+ Add Expense</button>
+        <button class="chip-btn" onclick="switchPage('sales')">+ New Sale</button>
+        <button class="chip-btn" onclick="switchPage('purchase')">+ New Purchase</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="stat-card">
+          <div class="stat-icon green">↗</div>
+          <div class="stat-label">Today's Sales</div>
+          <div class="stat-val" id="dashTodaySales">₹0</div>
+          <div class="stat-sub" id="dashTodaySalesTrays">0 Trays</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">↙</div>
+          <div class="stat-label">Today's Purchase</div>
+          <div class="stat-val" id="dashTodayPurchase">₹0</div>
+          <div class="stat-sub" id="dashTodayPurchaseTrays">0 Trays</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon amber">₹</div>
+          <div class="stat-label">Today's Collection</div>
+          <div class="stat-val" id="dashTodayCollection">₹0</div>
+          <div class="stat-sub" id="dashCollectionSplit">Cash + UPI/Bank</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red">−</div>
+          <div class="stat-label">Today's Expenses</div>
+          <div class="stat-val" id="dashTodayExpense">₹0</div>
+          <div class="stat-sub" id="dashExpenseCount">0 entries</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Live Ledger Outstanding</h3>
+        </div>
+        <div class="row-2">
+          <div style="background:var(--success-bg);padding:12px 14px;border-radius:14px;">
+            <div style="font-size:11px;font-weight:700;color:var(--success);">SHOP RECEIVABLES</div>
+            <div style="font-size:18px;font-weight:800;color:var(--text);margin-top:3px;" id="dashTotalReceivable">₹0</div>
+            <div style="font-size:11px;color:var(--text-muted);">To Receive from Shops</div>
+          </div>
+          <div style="background:var(--warning-bg);padding:12px 14px;border-radius:14px;">
+            <div style="font-size:11px;font-weight:700;color:#B45309;">VENDOR PAYABLES</div>
+            <div style="font-size:18px;font-weight:800;color:var(--text);margin-top:3px;" id="dashTotalPayable">₹0</div>
+            <div style="font-size:11px;color:var(--text-muted);">To Pay Vendors</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Today's Activity</h3>
+          <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Tap row to edit</span>
+        </div>
+        <div id="dashRecentList"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: PURCHASE & VENDOR PAYMENT -->
+    <section id="page-purchase" class="page">
+      <div class="chrome-tabs">
+        <button class="chrome-tab active" id="tabBtnPurchase" onclick="setPurchaseTab('purchase')">Purchase</button>
+        <button class="chrome-tab" id="tabBtnVendorPay" onclick="setPurchaseTab('payment')">Vendor Payment</button>
+      </div>
+
+      <!-- PURCHASE FORM -->
+      <div id="purchaseFormCard" class="card">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" id="purDate" class="input-ctrl" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Select Vendor</span>
+            <button type="button" class="inline-link-btn" onclick="openVendorModal()">+ Add Vendor</button>
+          </label>
+          <div class="dropdown-wrap" id="purVendorDropdown">
+            <button type="button" class="dropdown-trigger placeholder" id="purVendorTrigger" onclick="toggleDropdown('purVendor')">
+              <span>Select Vendor...</span><span>▾</span>
+            </button>
+            <div class="dropdown-panel" id="purVendorPanel">
+              <input type="text" class="dropdown-search" id="purVendorSearch" placeholder="Search vendor..." oninput="filterDropdown('purVendor')" />
+              <div class="dropdown-list" id="purVendorList"></div>
+            </div>
+          </div>
+          <div class="balance-badge" id="purVendorBalanceBadge"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">Market Rate (₹/Tray)</label>
+            <input type="number" id="purMarketRate" class="input-ctrl" placeholder="0" step="0.5" oninput="calcPurchaseTotal()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Commission (₹/Tray)</label>
+            <input type="number" id="purCommission" class="input-ctrl" placeholder="0" step="0.5" oninput="calcPurchaseTotal()" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Number of Trays</label>
+          <input type="number" id="purTrays" class="input-ctrl" placeholder="Enter trays" step="1" oninput="calcPurchaseTotal()" />
+        </div>
+
+        <div class="calc-box">
+          <div class="calc-formula" id="purFormulaPreview">(Market Rate ₹0 − Commission ₹0) × 0 Trays</div>
+          <div class="calc-total-row">
+            <span class="calc-total-label">Total Purchase Bill</span>
+            <span class="calc-total-val" id="purTotalDisplay">₹0</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Payment Mode</label>
+          <div class="mode-pills" id="purModePills">
+            <div class="mode-pill active" data-mode="Credit" onclick="selectMode('pur', 'Credit')">Credit</div>
+            <div class="mode-pill" data-mode="Cash" onclick="selectMode('pur', 'Cash')">Cash</div>
+            <div class="mode-pill" data-mode="UPI" onclick="selectMode('pur', 'UPI')">UPI</div>
+            <div class="mode-pill" data-mode="Bank Transfer" onclick="selectMode('pur', 'Bank Transfer')">Bank</div>
+          </div>
+        </div>
+
+        <div class="form-group" id="purPaidNowGroup">
+          <label class="form-label">Amount Paid Now (Optional - for Partial Payment)</label>
+          <input type="number" id="purPaidNow" class="input-ctrl" placeholder="Leave blank if unpaid / full settled" step="1" />
+        </div>
+
+        <button type="button" class="btn-primary" onclick="savePurchase()">Save Purchase Entry</button>
+      </div>
+
+      <!-- VENDOR PAYMENT FORM -->
+      <div id="vendorPayFormCard" class="card" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Payment Date</label>
+          <input type="date" id="vpayDate" class="input-ctrl" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Select Vendor</span>
+            <button type="button" class="inline-link-btn" onclick="openVendorModal()">+ Add Vendor</button>
+          </label>
+          <div class="dropdown-wrap" id="vpayVendorDropdown">
+            <button type="button" class="dropdown-trigger placeholder" id="vpayVendorTrigger" onclick="toggleDropdown('vpayVendor')">
+              <span>Select Vendor...</span><span>▾</span>
+            </button>
+            <div class="dropdown-panel" id="vpayVendorPanel">
+              <input type="text" class="dropdown-search" id="vpayVendorSearch" placeholder="Search vendor..." oninput="filterDropdown('vpayVendor')" />
+              <div class="dropdown-list" id="vpayVendorList"></div>
+            </div>
+          </div>
+          <div class="balance-badge" id="vpayVendorBalanceBadge"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Amount Paid (₹)</label>
+          <input type="number" id="vpayAmount" class="input-ctrl" placeholder="Enter amount paid" step="1" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Payment Mode</label>
+          <div class="mode-pills three" id="vpayModePills">
+            <div class="mode-pill active" data-mode="Cash" onclick="selectMode('vpay', 'Cash')">Cash</div>
+            <div class="mode-pill" data-mode="UPI" onclick="selectMode('vpay', 'UPI')">UPI</div>
+            <div class="mode-pill" data-mode="Bank Transfer" onclick="selectMode('vpay', 'Bank Transfer')">Bank</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes (Optional)</label>
+          <input type="text" id="vpayNotes" class="input-ctrl" placeholder="Ref / remarks" />
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveVendorPayment()">Save Vendor Payment</button>
+      </div>
+    </section>
+
+    <!-- PAGE 3: SALES & SHOP PAYMENT -->
+    <section id="page-sales" class="page">
+      <div class="chrome-tabs">
+        <button class="chrome-tab active" id="tabBtnSales" onclick="setSalesTab('sales')">Sales</button>
+        <button class="chrome-tab" id="tabBtnShopPay" onclick="setSalesTab('payment')">Shop Payment</button>
+      </div>
+
+      <!-- SALES FORM -->
+      <div id="salesFormCard" class="card">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" id="salDate" class="input-ctrl" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Select Shop</span>
+            <button type="button" class="inline-link-btn" onclick="openShopModal()">+ Add Shop</button>
+          </label>
+          <div class="dropdown-wrap" id="salShopDropdown">
+            <button type="button" class="dropdown-trigger placeholder" id="salShopTrigger" onclick="toggleDropdown('salShop')">
+              <span>Select Shop...</span><span>▾</span>
+            </button>
+            <div class="dropdown-panel" id="salShopPanel">
+              <input type="text" class="dropdown-search" id="salShopSearch" placeholder="Search shop name..." oninput="filterDropdown('salShop')" />
+              <div class="dropdown-list" id="salShopList"></div>
+            </div>
+          </div>
+          <div class="balance-badge" id="salShopBalanceBadge"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label class="form-label">Number of Trays</label>
+            <input type="number" id="salTrays" class="input-ctrl" placeholder="0" step="1" oninput="calcSalesTotal()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rate (₹/Tray)</label>
+            <input type="number" id="salRate" class="input-ctrl" placeholder="0" step="0.5" oninput="calcSalesTotal()" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Round Off (₹ - Always Subtracts, Optional)</label>
+          <input type="number" id="salRoundOff" class="input-ctrl" placeholder="0 (leave blank for none)" step="1" oninput="calcSalesTotal()" />
+        </div>
+
+        <div class="calc-box">
+          <div class="calc-formula" id="salFormulaPreview">(0 Trays × ₹0) − ₹0 Round Off</div>
+          <div class="calc-total-row">
+            <span class="calc-total-label">Net Sales Bill</span>
+            <span class="calc-total-val" id="salTotalDisplay">₹0</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Payment Mode</label>
+          <div class="mode-pills" id="salModePills">
+            <div class="mode-pill active" data-mode="Credit" onclick="selectMode('sal', 'Credit')">Credit</div>
+            <div class="mode-pill" data-mode="Cash" onclick="selectMode('sal', 'Cash')">Cash</div>
+            <div class="mode-pill" data-mode="UPI" onclick="selectMode('sal', 'UPI')">UPI</div>
+            <div class="mode-pill" data-mode="Bank Transfer" onclick="selectMode('sal', 'Bank Transfer')">Bank</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Amount Paid Now (Optional - Partial Payment)</label>
+          <input type="number" id="salPaidNow" class="input-ctrl" placeholder="Leave blank if credit / full settled" step="1" />
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveSale()">Save Sale Entry</button>
+      </div>
+
+      <!-- SHOP PAYMENT FORM -->
+      <div id="shopPayFormCard" class="card" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Collection Date</label>
+          <input type="date" id="spayDate" class="input-ctrl" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Select Shop</span>
+            <button type="button" class="inline-link-btn" onclick="openShopModal()">+ Add Shop</button>
+          </label>
+          <div class="dropdown-wrap" id="spayShopDropdown">
+            <button type="button" class="dropdown-trigger placeholder" id="spayShopTrigger" onclick="toggleDropdown('spayShop')">
+              <span>Select Shop...</span><span>▾</span>
+            </button>
+            <div class="dropdown-panel" id="spayShopPanel">
+              <input type="text" class="dropdown-search" id="spayShopSearch" placeholder="Search shop name..." oninput="filterDropdown('spayShop')" />
+              <div class="dropdown-list" id="spayShopList"></div>
+            </div>
+          </div>
+          <div class="balance-badge" id="spayShopBalanceBadge"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Amount Received (₹)</label>
+          <input type="number" id="spayAmount" class="input-ctrl" placeholder="Enter amount received" step="1" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Payment Mode</label>
+          <div class="mode-pills three" id="spayModePills">
+            <div class="mode-pill active" data-mode="Cash" onclick="selectMode('spay', 'Cash')">Cash</div>
+            <div class="mode-pill" data-mode="UPI" onclick="selectMode('spay', 'UPI')">UPI</div>
+            <div class="mode-pill" data-mode="Bank Transfer" onclick="selectMode('spay', 'Bank Transfer')">Bank</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Notes (Optional)</label>
+          <input type="text" id="spayNotes" class="input-ctrl" placeholder="Ref / remarks" />
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveShopPayment()">Save Shop Collection</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: STATEMENTS & REPORTS -->
+    <section id="page-statements" class="page" style="padding-bottom: 74px;">
+      <div class="chrome-tabs">
+        <button class="chrome-tab active" id="stTabShop" onclick="setStatementTab('shop')">Shop</button>
+        <button class="chrome-tab" id="stTabVendor" onclick="setStatementTab('vendor')">Vendor</button>
+        <button class="chrome-tab" id="stTabExpense" onclick="setStatementTab('expense')">Expenses</button>
+        <button class="chrome-tab" id="stTabDaybook" onclick="setStatementTab('daybook')">Day Book</button>
+      </div>
+
+      <div class="card">
+        <div class="quick-pills" id="datePresetRow" style="margin-bottom:10px;">
+          <button class="chip-btn primary" onclick="applyDatePreset('today', this)">Today</button>
+          <button class="chip-btn" onclick="applyDatePreset('week', this)">This Week</button>
+          <button class="chip-btn" onclick="applyDatePreset('month', this)">This Month</button>
+          <button class="chip-btn" onclick="applyDatePreset('custom', this)">Custom</button>
+        </div>
+
+        <div class="row-2" style="margin-bottom:10px;">
+          <div>
+            <label class="form-label">From Date</label>
+            <input type="date" id="stmtFromDate" class="input-ctrl" onchange="renderStatement()" />
+          </div>
+          <div>
+            <label class="form-label">To Date</label>
+            <input type="date" id="stmtToDate" class="input-ctrl" onchange="renderStatement()" />
+          </div>
+        </div>
+
+        <!-- Party / Category Filter -->
+        <div id="stmtPartyFilterWrap" class="form-group" style="margin-bottom:10px;">
+          <label class="form-label" id="stmtFilterLabel">Filter Shop</label>
+          <select id="stmtPartySelect" class="input-ctrl" onchange="renderStatement()"></select>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn-secondary" style="flex:1;" onclick="exportStatementPDF('download')">📄 Download PDF</button>
+          <button class="btn-primary" style="flex:1;margin-top:0;" onclick="exportStatementPDF('whatsapp')">📲 Share PDF</button>
+        </div>
+        <div id="cloudNotice" style="display:none;margin-top:10px;font-size:11px;font-weight:700;color:var(--primary);background:var(--primary-tint);padding:8px 12px;border-radius:10px;">
+          ☁ Date is older than 90 days — fetching historical records from Google Sheets...
+        </div>
+      </div>
+
+      <!-- DAY BOOK SUMMARY CARD -->
+      <div id="daybookSummaryBox" class="card" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title">Profit & Cash Flow Summary</h3>
+        </div>
+        <div class="grid-2" style="margin-bottom:0;">
+          <div style="background:var(--success-bg);padding:12px;border-radius:14px;">
+            <div style="font-size:11px;font-weight:700;color:var(--success);">TOTAL SALES</div>
+            <div style="font-size:17px;font-weight:800;" id="dbSales">₹0</div>
+          </div>
+          <div style="background:var(--primary-tint);padding:12px;border-radius:14px;">
+            <div style="font-size:11px;font-weight:700;color:var(--primary);">TOTAL PURCHASES</div>
+            <div style="font-size:17px;font-weight:800;" id="dbPurchases">₹0</div>
+          </div>
+          <div style="background:var(--danger-bg);padding:12px;border-radius:14px;">
+            <div style="font-size:11px;font-weight:700;color:var(--danger);">TOTAL EXPENSES</div>
+            <div style="font-size:17px;font-weight:800;" id="dbExpenses">₹0</div>
+          </div>
+          <div style="background:#14213D;color:#FFF;padding:12px;border-radius:14px;">
+            <div style="font-size:11px;font-weight:700;opacity:0.8;">NET PROFIT</div>
+            <div style="font-size:17px;font-weight:800;" id="dbNetProfit">₹0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATEMENT TABLE -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" id="stmtTableHeading">Ledger Statement</h3>
+          <span style="font-size:11px;color:var(--text-muted);" id="stmtRowCount">0 entries</span>
+        </div>
+        <div class="statement-table-wrap">
+          <table class="stmt-table" id="stmtTable">
+            <thead id="stmtThead"></thead>
+            <tbody id="stmtTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PINNED FOOTER BAR FOR STATEMENTS -->
+  <div id="pinnedFooter" class="pinned-footer">
+    <div class="pinned-grid" id="pinnedFooterContent"></div>
+  </div>
+
+  <!-- FLOATING BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchPage('home')">
+      <div class="nav-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      </div>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" id="nav-purchase" onclick="switchPage('purchase')">
+      <div class="nav-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      </div>
+      <span>Purchase</span>
+    </button>
+    <button class="nav-item" id="nav-sales" onclick="switchPage('sales')">
+      <div class="nav-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <span>Sales</span>
+    </button>
+    <button class="nav-item" id="nav-statements" onclick="switchPage('statements')">
+      <div class="nav-icon-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      </div>
+      <span>Statements</span>
+    </button>
+  </nav>
+
+  <!-- SIDE SLIDE DRAWER -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="sideDrawer" class="side-drawer">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div>
+        <div style="font-size:17px;font-weight:800;">TSR Egg Shop</div>
+        <div style="font-size:11px;color:var(--text-muted);">Masters, Sync & Security</div>
+      </div>
+      <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+
+    <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:12px 0 6px;">MASTERS MANAGEMENT</div>
+    <button class="drawer-item" onclick="closeDrawer(); openManageModal('vendors')"><span>🚚 Manage Vendors</span><span>›</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); openManageModal('shops')"><span>🏪 Manage Shops</span><span>›</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); openManageModal('categories')"><span>🏷 Expense Categories</span><span>›</span></button>
+
+    <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">GOOGLE SHEETS CLOUD SYNC</div>
+    <div class="form-group">
+      <label class="form-label">Apps Script Web App URL</label>
+      <input type="url" id="scriptUrlInput" class="input-ctrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;" />
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="btn-primary" style="margin-top:0;padding:10px;font-size:12px;" onclick="saveScriptUrl()">Save URL</button>
+      <button class="btn-secondary" style="padding:10px;font-size:12px;" onclick="syncNow(true)">Backup Now</button>
+    </div>
+    <button class="drawer-item" onclick="restoreFromCloud()"><span>☁ Restore from Cloud</span><span>↓</span></button>
+
+    <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">SECURITY & LOCK</div>
+    <button class="drawer-item" onclick="closeDrawer(); openPinSettingsModal()"><span>🔐 Change PIN / Fingerprint</span><span>›</span></button>
+    <button class="drawer-item" onclick="closeDrawer(); lockApp()" style="color:var(--danger);"><span>🔒 Lock App Now</span><span>→</span></button>
+  </aside>
+
+  <!-- MODAL: ADD / EDIT EXPENSE -->
+  <div id="expenseModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="expModalTitle">Add Expense</h3>
+        <button class="close-btn" onclick="closeModal('expenseModal')">✕</button>
+      </div>
+      <input type="hidden" id="expEditId" />
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" id="expDate" class="input-ctrl" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">
+          <span>Expense Category</span>
+          <button type="button" class="inline-link-btn" onclick="quickAddCategory()">+ New Category</button>
+        </label>
+        <select id="expCategory" class="input-ctrl"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount (₹)</label>
+        <input type="number" id="expAmount" class="input-ctrl" placeholder="0" step="1" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payment Mode</label>
+        <div class="mode-pills three" id="expModePills">
+          <div class="mode-pill active" data-mode="Cash" onclick="selectMode('exp', 'Cash')">Cash</div>
+          <div class="mode-pill" data-mode="UPI" onclick="selectMode('exp', 'UPI')">UPI</div>
+          <div class="mode-pill" data-mode="Bank Transfer" onclick="selectMode('exp', 'Bank Transfer')">Bank</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes (Optional)</label>
+        <input type="text" id="expNotes" class="input-ctrl" placeholder="Description or details" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="expDeleteBtn" class="btn-danger" style="display:none;" onclick="deleteExpense()">Delete</button>
+        <button type="button" class="btn-primary" style="margin-top:0;" onclick="saveExpense()">Save Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT VENDOR -->
+  <div id="vendorModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="vendorModalTitle">Add New Vendor</h3>
+        <button class="close-btn" onclick="closeModal('vendorModal')">✕</button>
+      </div>
+      <input type="hidden" id="vendorEditId" />
+      <div class="form-group">
+        <label class="form-label">Vendor Name</label>
+        <input type="text" id="vendorNameInput" class="input-ctrl" placeholder="e.g. Sri Murugan Farms" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Default Commission per Tray (₹)</label>
+        <input type="number" id="vendorCommInput" class="input-ctrl" placeholder="0" step="0.5" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Opening Balance (₹)</label>
+        <input type="number" id="vendorOpenBalInput" class="input-ctrl" placeholder="0" step="1" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Opening Balance Type</label>
+        <div class="mode-pills" style="grid-template-columns:1fr 1fr;" id="vendorOpenTypePills">
+          <div class="mode-pill active" data-mode="topay" onclick="selectVendorOpenType('topay')">To Pay (Credit)</div>
+          <div class="mode-pill" data-mode="advance" onclick="selectVendorOpenType('advance')">Advance Paid</div>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="saveVendor()">Save Vendor</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT SHOP -->
+  <div id="shopModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="shopModalTitle">Add New Shop</h3>
+        <button class="close-btn" onclick="closeModal('shopModal')">✕</button>
+      </div>
+      <input type="hidden" id="shopEditId" />
+      <div class="form-group">
+        <label class="form-label">Shop Name</label>
+        <input type="text" id="shopNameInput" class="input-ctrl" placeholder="e.g. Lakshmi Super Market" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Opening Balance - To Receive (₹)</label>
+        <input type="number" id="shopOpenBalInput" class="input-ctrl" placeholder="0" step="1" />
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">Area (Optional)</label>
+          <input type="text" id="shopAreaInput" class="input-ctrl" placeholder="e.g. Adyar" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Route (Optional)</label>
+          <input type="text" id="shopRouteInput" class="input-ctrl" placeholder="e.g. Route 1" />
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="saveShop()">Save Shop</button>
+    </div>
+  </div>
+
+  <!-- MODAL: MANAGE MASTERS -->
+  <div id="manageModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="manageModalTitle">Manage</h3>
+        <button class="close-btn" onclick="closeModal('manageModal')">✕</button>
+      </div>
+      <div id="manageModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT TRANSACTION -->
+  <div id="editTxModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="editTxTitle">Edit Entry</h3>
+        <button class="close-btn" onclick="closeModal('editTxModal')">✕</button>
+      </div>
+      <div class="warning-banner">
+        ⚠ Warning: Modifying or deleting this entry will recalculate party balances and update Google Sheets on the next sync.
+      </div>
+      <input type="hidden" id="editTxId" />
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" id="editTxDate" class="input-ctrl" />
+      </div>
+      <div id="editTxDynamicFields"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-danger" style="flex:1;" onclick="deleteTransaction()">🗑 Delete</button>
+        <button type="button" class="btn-primary" style="flex:2;margin-top:0;" onclick="updateTransaction()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PIN & FINGERPRINT SETTINGS -->
+  <div id="pinModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Security & PIN Settings</h3>
+        <button class="close-btn" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Current 4-Digit PIN (or 8-Digit Master PIN)</label>
+        <input type="password" inputmode="numeric" id="oldPinInput" class="input-ctrl" placeholder="Default: 0000" maxlength="8" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">New 4-Digit PIN</label>
+        <input type="password" inputmode="numeric" id="newPinInput" class="input-ctrl" placeholder="4 digits" maxlength="4" />
+      </div>
+      <button type="button" class="btn-primary" onclick="updateAppPin()">Update 4-Digit PIN</button>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">Fingerprint Unlock</div>
+          <div style="font-size:11px;color:var(--text-muted);">Use device biometric sensor on HTTPS</div>
+        </div>
+        <button type="button" id="toggleBioBtn" class="btn-secondary" onclick="toggleBiometricSetup()">Enable</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =========================================================
+   STATE & STORAGE ENGINE (LOCAL STORAGE + 90-DAY PRUNING)
+   ========================================================= */
+const STORAGE_KEY = 'TSR_EGG_SHOP_DATA_V1';
+const MASTER_PIN = '29081993';
+
+let state = {
+  pin: '0000',
+  biometricEnabled: false,
+  biometricCredId: '',
+  scriptUrl: '',
+  todaysRate: 0,
+  todaysRateDate: '',
+  lastSyncAt: '',
+  lastPruneDate: '',
+  categories: ['Fuel', 'Vehicle Maintenance', 'Labor / Salary', 'Tray / Packaging', 'Tea & Food', 'Rent & EB', 'Misc'],
+  vendors: [],
+  shops: [],
+  transactions: []
+};
+
+let uiState = {
+  purVendorId: '',
+  vpayVendorId: '',
+  salShopId: '',
+  spayShopId: '',
+  purMode: 'Credit',
+  vpayMode: 'Cash',
+  salMode: 'Credit',
+  spayMode: 'Cash',
+  expMode: 'Cash',
+  vendorOpenType: 'topay',
+  stmtTab: 'shop',
+  cloudStatementCache: null
+};
+
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function daysAgoStr(days) {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function genId(prefix) {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function fmtINR(num) {
+  const n = Number(num) || 0;
+  return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {
+    console.error('Load error', e);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  updateSyncBadge();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* =========================================================
+   LOCK SCREEN (4-DIGIT PIN + 8-DIGIT MASTER PIN + BIOMETRIC)
+   ========================================================= */
+let enteredPin = '';
+
+function renderPinDots() {
+  const container = document.getElementById('pinDots');
+  const count = Math.max(4, enteredPin.length);
+  container.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'pin-dot' + (i < enteredPin.length ? ' filled' : '');
+    container.appendChild(dot);
+  }
+}
+
+function pressPin(digit) {
+  if (enteredPin.length >= 8) return;
+  enteredPin += digit;
+  document.getElementById('pinError').textContent = '';
+  renderPinDots();
+
+  if (enteredPin.length === 4 && enteredPin === state.pin) {
+    unlockApp();
+    return;
+  }
+  if (enteredPin.length === 8) {
+    if (enteredPin === MASTER_PIN) {
+      unlockApp();
+    } else {
+      document.getElementById('pinError').textContent = 'Incorrect PIN. Try again.';
+      enteredPin = '';
+      setTimeout(renderPinDots, 300);
+    }
+  }
+}
+
+function backspacePin() {
+  enteredPin = enteredPin.slice(0, -1);
+  renderPinDots();
+}
+
+function clearPin() {
+  enteredPin = '';
+  document.getElementById('pinError').textContent = '';
+  renderPinDots();
+}
+
+function unlockApp() {
+  enteredPin = '';
+  renderPinDots();
+  document.getElementById('lockScreen').classList.add('hidden');
+}
+
+function lockApp() {
+  enteredPin = '';
+  renderPinDots();
+  document.getElementById('lockScreen').classList.remove('hidden');
+}
+
+async function toggleBiometricSetup() {
+  if (!window.PublicKeyCredential) {
+    showToast('Fingerprint not supported in this browser');
+    return;
+  }
+  if (state.biometricEnabled) {
+    state.biometricEnabled = false;
+    state.biometricCredId = '';
+    saveState();
+    updateBiometricUI();
+    showToast('Fingerprint unlock disabled');
+    return;
+  }
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: 'TSR Egg Shop' },
+        user: {
+          id: new Uint8Array(16),
+          name: 'owner@tsreggshop',
+          displayName: 'TSR Egg Shop Owner'
+        },
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        timeout: 60000
+      }
+    });
+    if (cred) {
+      state.biometricEnabled = true;
+      state.biometricCredId = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+      saveState();
+      updateBiometricUI();
+      showToast('Fingerprint unlock enabled!');
+    }
+  } catch (e) {
+    showToast('Biometric setup requires HTTPS / device lock');
+  }
+}
+
+async function triggerBiometricUnlock() {
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const rawId = Uint8Array.from(atob(state.biometricCredId), c => c.charCodeAt(0));
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        allowCredentials: [{ type: 'public-key', id: rawId }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    if (assertion) unlockApp();
+  } catch (e) {
+    document.getElementById('pinError').textContent = 'Fingerprint failed. Use PIN.';
+  }
+}
+
+function updateBiometricUI() {
+  const lockBtn = document.getElementById('biometricUnlockBtn');
+  const setBtn = document.getElementById('toggleBioBtn');
+  if (lockBtn) lockBtn.style.display = state.biometricEnabled ? 'block' : 'none';
+  if (setBtn) setBtn.textContent = state.biometricEnabled ? 'Disable' : 'Enable';
+}
+
+function openPinSettingsModal() {
+  document.getElementById('oldPinInput').value = '';
+  document.getElementById('newPinInput').value = '';
+  updateBiometricUI();
+  openModal('pinModal');
+}
+
+function updateAppPin() {
+  const oldP = document.getElementById('oldPinInput').value.trim();
+  const newP = document.getElementById('newPinInput').value.trim();
+  if (oldP !== state.pin && oldP !== MASTER_PIN) {
+    showToast('Current PIN or Master PIN is incorrect');
+    return;
+  }
+  if (!/^\d{4}$/.test(newP)) {
+    showToast('New PIN must be exactly 4 digits');
+    return;
+  }
+  state.pin = newP;
+  saveState();
+  closeModal('pinModal');
+  showToast('4-Digit PIN Updated');
+}
+
+/* =========================================================
+   BALANCE CALCULATIONS (CARRYOVER + ACTIVE 90-DAY LEDGER)
+   ========================================================= */
+function getVendorBalance(vendorId, upToDate = null) {
+  const v = state.vendors.find(x => x.id === vendorId && !x.deleted);
+  if (!v) return 0;
+  // Positive = Payable (We owe vendor), Negative = Advance paid to vendor
+  let bal = (Number(v.openingBalance) || 0) + (Number(v.carryoverBalance) || 0);
+  state.transactions.forEach(tx => {
+    if (tx.deleted || tx.partyId !== vendorId) return;
+    if (upToDate && tx.date >= upToDate) return;
+    if (tx.type === 'PURCHASE') {
+      if (tx.paymentMode === 'Credit') bal += Number(tx.amount) || 0;
+    } else if (tx.type === 'VENDOR_PAYMENT') {
+      bal -= Number(tx.amount) || 0;
+    }
+  });
+  return bal;
+}
+
+function getShopBalance(shopId, upToDate = null) {
+  const s = state.shops.find(x => x.id === shopId && !x.deleted);
+  if (!s) return 0;
+  // Positive = Receivable (Shop owes us)
+  let bal = (Number(s.openingBalance) || 0) + (Number(s.carryoverBalance) || 0);
+  state.transactions.forEach(tx => {
+    if (tx.deleted || tx.partyId !== shopId) return;
+    if (upToDate && tx.date >= upToDate) return;
+    if (tx.type === 'SALE') {
+      if (tx.paymentMode === 'Credit') bal += Number(tx.amount) || 0;
+    } else if (tx.type === 'SHOP_PAYMENT') {
+      bal -= Number(tx.amount) || 0;
+    }
+  });
+  return bal;
+}
+
+/* =========================================================
+   NAVIGATION, DRAWER & MODALS
+   ========================================================= */
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.getElementById(`nav-${page}`).classList.add('active');
+
+  const subtitles = {
+    home: 'Dashboard Overview',
+    purchase: 'Purchase & Vendor Payment',
+    sales: 'Sales & Shop Collection',
+    statements: 'Statements & Day Book'
+  };
+  document.getElementById('headerSubtitle').textContent = subtitles[page] || '';
+
+  const pinned = document.getElementById('pinnedFooter');
+  if (page === 'statements') {
+    pinned.classList.add('show');
+    populateStatementPartyDropdown();
+    renderStatement();
+  } else {
+    pinned.classList.remove('show');
+  }
+  if (page === 'home') renderDashboard();
+  closeAllDropdowns();
+}
+
+function openDrawer() {
+  document.getElementById('scriptUrlInput').value = state.scriptUrl || '';
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('sideDrawer').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('sideDrawer').classList.remove('open');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+/* =========================================================
+   TODAY'S RATE & DASHBOARD
+   ========================================================= */
+function toggleRateEdit(show) {
+  const row = document.getElementById('heroRateEditRow');
+  const btn = document.getElementById('editRateToggleBtn');
+  if (show) {
+    document.getElementById('heroRateInput').value = state.todaysRate || '';
+    row.classList.add('active');
+    btn.style.display = 'none';
+    document.getElementById('heroRateInput').focus();
+  } else {
+    row.classList.remove('active');
+    btn.style.display = 'inline-block';
+  }
+}
+
+function saveTodaysRate() {
+  const val = parseFloat(document.getElementById('heroRateInput').value);
+  if (isNaN(val) || val <= 0) {
+    showToast('Enter a valid rate > 0');
+    return;
+  }
+  state.todaysRate = val;
+  state.todaysRateDate = todayStr();
+  saveState();
+  toggleRateEdit(false);
+  applyTodaysRateToForms();
+  renderDashboard();
+  showToast(`Today's Rate updated to ${fmtINR(val)}`);
+}
+
+function applyTodaysRateToForms() {
+  if (state.todaysRate > 0) {
+    document.getElementById('purMarketRate').value = state.todaysRate;
+    document.getElementById('salRate').value = state.todaysRate;
+    calcPurchaseTotal();
+    calcSalesTotal();
+  }
+}
+
+function renderDashboard() {
+  const today = todayStr();
+  document.getElementById('heroRateDisplay').innerHTML = `${fmtINR(state.todaysRate || 0)} <small>/ tray</small>`;
+  document.getElementById('lastSyncLabel').textContent = state.lastSyncAt
+    ? `Last backup: ${new Date(state.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+    : 'Last backup: Not yet synced';
+
+  let salesAmt = 0, salesTrays = 0;
+  let purAmt = 0, purTrays = 0;
+  let collAmt = 0, expAmt = 0, expCount = 0;
+
+  const todayTxs = state.transactions.filter(t => !t.deleted && t.date === today);
+  todayTxs.forEach(t => {
+    const amt = Number(t.amount) || 0;
+    const tr = Number(t.trays) || 0;
+    if (t.type === 'SALE') {
+      salesAmt += amt;
+      salesTrays += tr;
+      if (t.paymentMode !== 'Credit') collAmt += amt;
+    } else if (t.type === 'SHOP_PAYMENT') {
+      collAmt += amt;
+    } else if (t.type === 'PURCHASE') {
+      purAmt += amt;
+      purTrays += tr;
+    } else if (t.type === 'EXPENSE') {
+      expAmt += amt;
+      expCount++;
+    }
+  });
+
+  document.getElementById('dashTodaySales').textContent = fmtINR(salesAmt);
+  document.getElementById('dashTodaySalesTrays').textContent = `${salesTrays} Trays`;
+  document.getElementById('dashTodayPurchase').textContent = fmtINR(purAmt);
+  document.getElementById('dashTodayPurchaseTrays').textContent = `${purTrays} Trays`;
+  document.getElementById('dashTodayCollection').textContent = fmtINR(collAmt);
+  document.getElementById('dashTodayExpense').textContent = fmtINR(expAmt);
+  document.getElementById('dashExpenseCount').textContent = `${expCount} ${expCount === 1 ? 'entry' : 'entries'}`;
+
+  let totalRec = 0;
+  state.shops.filter(s => !s.deleted).forEach(s => {
+    const b = getShopBalance(s.id);
+    if (b > 0) totalRec += b;
+  });
+  let totalPay = 0;
+  state.vendors.filter(v => !v.deleted).forEach(v => {
+    const b = getVendorBalance(v.id);
+    if (b > 0) totalPay += b;
+  });
+
+  document.getElementById('dashTotalReceivable').textContent = fmtINR(totalRec);
+  document.getElementById('dashTotalPayable').textContent = fmtINR(totalPay);
+
+  const listEl = document.getElementById('dashRecentList');
+  if (todayTxs.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:18px 0;">No entries recorded today yet.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = [...todayTxs].reverse().map(t => {
+    let badgeClass = 'badge-sale', badgeText = t.type, signClass = 'in', prefix = '+';
+    let sub = `${t.paymentMode}`;
+    if (t.type === 'SALE') {
+      badgeClass = 'badge-sale'; badgeText = 'SALE';
+      sub = `${t.trays} trays @ ₹${t.rate} • ${t.paymentMode}`;
+    } else if (t.type === 'PURCHASE') {
+      badgeClass = 'badge-purchase'; badgeText = 'PURCHASE'; signClass = 'out'; prefix = '−';
+      sub = `${t.trays} trays @ ₹${t.marketRate} (−₹${t.commission}) • ${t.paymentMode}`;
+    } else if (t.type === 'SHOP_PAYMENT') {
+      badgeClass = 'badge-pay'; badgeText = 'SHOP PAY';
+    } else if (t.type === 'VENDOR_PAYMENT') {
+      badgeClass = 'badge-pay'; badgeText = 'VENDOR PAY'; signClass = 'out'; prefix = '−';
+    } else if (t.type === 'EXPENSE') {
+      badgeClass = 'badge-exp'; badgeText = 'EXPENSE'; signClass = 'out'; prefix = '−';
+      sub = `${t.category} • ${t.paymentMode}${t.notes ? ' • ' + t.notes : ''}`;
+    }
+    return `
+      <div class="tx-item" onclick="openEditTx('${t.id}')">
+        <div class="tx-left">
+          <div class="tx-party">${escapeHtml(t.partyName || t.category)} <span class="badge ${badgeClass}">${badgeText}</span></div>
+          <div class="tx-meta">${escapeHtml(sub)}</div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amt ${signClass}">${prefix}${fmtINR(t.amount)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* =========================================================
+   SEARCHABLE DROPDOWNS (VENDORS & SHOPS)
+   ========================================================= */
+function closeAllDropdowns() {
+  document.querySelectorAll('.dropdown-panel').forEach(p => p.classList.remove('open'));
+}
+
+function toggleDropdown(key) {
+  const panel = document.getElementById(`${key}Panel`);
+  const isOpen = panel.classList.contains('open');
+  closeAllDropdowns();
+  if (!isOpen) {
+    panel.classList.add('open');
+    const search = document.getElementById(`${key}Search`);
+    search.value = '';
+    filterDropdown(key);
+    setTimeout(() => search.focus(), 50);
+  }
+}
+
+function filterDropdown(key) {
+  const q = document.getElementById(`${key}Search`).value.trim().toLowerCase();
+  const listEl = document.getElementById(`${key}List`);
+  const isVendor = key.toLowerCase().includes('vendor');
+  const items = isVendor
+    ? state.vendors.filter(v => !v.deleted && v.name.toLowerCase().includes(q))
+    : state.shops.filter(s => !s.deleted && (s.name.toLowerCase().includes(q) || (s.area || '').toLowerCase().includes(q)));
+
+  if (items.length === 0) {
+    listEl.innerHTML = `<div style="padding:12px;font-size:12px;color:var(--text-muted);text-align:center;">No matches found</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map(item => {
+    const bal = isVendor ? getVendorBalance(item.id) : getShopBalance(item.id);
+    const subTag = isVendor ? `Comm: ₹${item.defaultCommission || 0}` : (item.area ? item.area : '');
+    return `
+      <div class="dropdown-item" onclick="selectDropdownItem('${key}', '${item.id}')">
+        <div>
+          <div>${escapeHtml(item.name)}</div>
+          ${subTag ? `<div style="font-size:11px;color:var(--text-muted);">${escapeHtml(subTag)}</div>` : ''}
+        </div>
+        <div style="font-size:12px;font-weight:700;color:${bal > 0 ? '#B45309' : 'var(--success)'};">${fmtINR(Math.abs(bal))}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectDropdownItem(key, id) {
+  closeAllDropdowns();
+  if (key === 'purVendor') {
+    uiState.purVendorId = id;
+    const v = state.vendors.find(x => x.id === id);
+    const trig = document.getElementById('purVendorTrigger');
+    trig.classList.remove('placeholder');
+    trig.innerHTML = `<span>${escapeHtml(v.name)}</span><span>▾</span>`;
+    document.getElementById('purCommission').value = v.defaultCommission || 0;
+    calcPurchaseTotal();
+    updateBalanceBadge('purVendorBalanceBadge', getVendorBalance(id), 'vendor');
+  } else if (key === 'vpayVendor') {
+    uiState.vpayVendorId = id;
+    const v = state.vendors.find(x => x.id === id);
+    const trig = document.getElementById('vpayVendorTrigger');
+    trig.classList.remove('placeholder');
+    trig.innerHTML = `<span>${escapeHtml(v.name)}</span><span>▾</span>`;
+    updateBalanceBadge('vpayVendorBalanceBadge', getVendorBalance(id), 'vendor');
+  } else if (key === 'salShop') {
+    uiState.salShopId = id;
+    const s = state.shops.find(x => x.id === id);
+    const trig = document.getElementById('salShopTrigger');
+    trig.classList.remove('placeholder');
+    trig.innerHTML = `<span>${escapeHtml(s.name)}</span><span>▾</span>`;
+    updateBalanceBadge('salShopBalanceBadge', getShopBalance(id), 'shop');
+  } else if (key === 'spayShop') {
+    uiState.spayShopId = id;
+    const s = state.shops.find(x => x.id === id);
+    const trig = document.getElementById('spayShopTrigger');
+    trig.classList.remove('placeholder');
+    trig.innerHTML = `<span>${escapeHtml(s.name)}</span><span>▾</span>`;
+    updateBalanceBadge('spayShopBalanceBadge', getShopBalance(id), 'shop');
+  }
+}
+
+function updateBalanceBadge(elId, bal, kind) {
+  const el = document.getElementById(elId);
+  el.classList.add('show');
+  el.classList.remove('due', 'clear');
+  if (kind === 'vendor') {
+    if (bal > 0) {
+      el.classList.add('due');
+      el.innerHTML = `<span>Current Payable Due:</span><span>${fmtINR(bal)}</span>`;
+    } else if (bal < 0) {
+      el.classList.add('clear');
+      el.innerHTML = `<span>Advance Paid to Vendor:</span><span>${fmtINR(Math.abs(bal))}</span>`;
+    } else {
+      el.classList.add('clear');
+      el.innerHTML = `<span>Balance Settled:</span><span>₹0</span>`;
+    }
+  } else {
+    if (bal > 0) {
+      el.classList.add('due');
+      el.innerHTML = `<span>Shop Outstanding Due:</span><span>${fmtINR(bal)}</span>`;
+    } else if (bal < 0) {
+      el.classList.add('clear');
+      el.innerHTML = `<span>Shop Advance Balance:</span><span>${fmtINR(Math.abs(bal))}</span>`;
+    } else {
+      el.classList.add('clear');
+      el.innerHTML = `<span>Balance Settled:</span><span>₹0</span>`;
+    }
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.dropdown-wrap')) closeAllDropdowns();
+});
+
+/* =========================================================
+   PAGE 2: PURCHASE & VENDOR PAYMENT LOGIC
+   ========================================================= */
+function setPurchaseTab(tab) {
+  document.getElementById('tabBtnPurchase').classList.toggle('active', tab === 'purchase');
+  document.getElementById('tabBtnVendorPay').classList.toggle('active', tab === 'payment');
+  document.getElementById('purchaseFormCard').style.display = tab === 'purchase' ? 'block' : 'none';
+  document.getElementById('vendorPayFormCard').style.display = tab === 'payment' ? 'block' : 'none';
+}
+
+function selectMode(prefix, mode) {
+  uiState[`${prefix}Mode`] = mode;
+  const pills = document.querySelectorAll(`#${prefix}ModePills .mode-pill`);
+  pills.forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
+}
+
+function calcPurchaseTotal() {
+  const mRate = parseFloat(document.getElementById('purMarketRate').value) || 0;
+  const comm = parseFloat(document.getElementById('purCommission').value) || 0;
+  const trays = parseFloat(document.getElementById('purTrays').value) || 0;
+  const netRate = Math.max(0, mRate - comm);
+  const total = Math.round(netRate * trays * 100) / 100;
+  document.getElementById('purFormulaPreview').textContent = `(Market Rate ₹${mRate} − Commission ₹${comm}) × ${trays} Trays`;
+  document.getElementById('purTotalDisplay').textContent = fmtINR(total);
+  return total;
+}
+
+function savePurchase() {
+  const date = document.getElementById('purDate').value;
+  const vendorId = uiState.purVendorId;
+  const marketRate = parseFloat(document.getElementById('purMarketRate').value) || 0;
+  const commission = parseFloat(document.getElementById('purCommission').value) || 0;
+  const trays = parseFloat(document.getElementById('purTrays').value) || 0;
+  const paidNow = parseFloat(document.getElementById('purPaidNow').value) || 0;
+  const mode = uiState.purMode;
+
+  if (!date) return showToast('Please select a date');
+  if (!vendorId) return showToast('Please select a Vendor');
+  if (marketRate <= 0) return showToast('Enter valid Market Rate > 0');
+  if (trays <= 0) return showToast('Enter valid Trays > 0');
+
+  const total = calcPurchaseTotal();
+  if (total <= 0) return showToast('Total bill must be greater than ₹0');
+  if (paidNow < 0 || paidNow > total) return showToast('Paid Now cannot exceed Total Bill');
+
+  const vendor = state.vendors.find(v => v.id === vendorId);
+  const nowIso = new Date().toISOString();
+  const linkId = paidNow > 0 ? genId('LNK') : '';
+
+  // If paidNow > 0 on Credit, save Purchase as Credit + linked Vendor Payment
+  const effectivePurchaseMode = paidNow > 0 ? 'Credit' : mode;
+
+  state.transactions.push({
+    id: genId('TX'),
+    date,
+    type: 'PURCHASE',
+    partyId: vendor.id,
+    partyName: vendor.name,
+    trays,
+    marketRate,
+    commission,
+    rate: marketRate - commission,
+    roundOff: 0,
+    amount: total,
+    paymentMode: effectivePurchaseMode,
+    category: '',
+    notes: '',
+    linkId,
+    dirty: true,
+    deleted: false,
+    updatedAt: nowIso
+  });
+
+  if (paidNow > 0) {
+    const payMode = mode === 'Credit' ? 'Cash' : mode;
+    state.transactions.push({
+      id: genId('TX'),
+      date,
+      type: 'VENDOR_PAYMENT',
+      partyId: vendor.id,
+      partyName: vendor.name,
+      trays: 0,
+      marketRate: 0,
+      commission: 0,
+      rate: 0,
+      roundOff: 0,
+      amount: paidNow,
+      paymentMode: payMode,
+      category: '',
+      notes: 'Paid with purchase',
+      linkId,
+      dirty: true,
+      deleted: false,
+      updatedAt: nowIso
+    });
+  }
+
+  saveState();
+  document.getElementById('purTrays').value = '';
+  document.getElementById('purPaidNow').value = '';
+  calcPurchaseTotal();
+  updateBalanceBadge('purVendorBalanceBadge', getVendorBalance(vendor.id), 'vendor');
+  showToast('Purchase Saved!');
+}
+
+function saveVendorPayment() {
+  const date = document.getElementById('vpayDate').value;
+  const vendorId = uiState.vpayVendorId;
+  const amount = parseFloat(document.getElementById('vpayAmount').value) || 0;
+  const mode = uiState.vpayMode;
+  const notes = document.getElementById('vpayNotes').value.trim();
+
+  if (!date) return showToast('Please select a date');
+  if (!vendorId) return showToast('Please select a Vendor');
+  if (amount <= 0) return showToast('Enter valid Payment Amount > 0');
+
+  const vendor = state.vendors.find(v => v.id === vendorId);
+  state.transactions.push({
+    id: genId('TX'),
+    date,
+    type: 'VENDOR_PAYMENT',
+    partyId: vendor.id,
+    partyName: vendor.name,
+    trays: 0,
+    marketRate: 0,
+    commission: 0,
+    rate: 0,
+    roundOff: 0,
+    amount,
+    paymentMode: mode,
+    category: '',
+    notes,
+    linkId: '',
+    dirty: true,
+    deleted: false,
+    updatedAt: new Date().toISOString()
+  });
+
+  saveState();
+  document.getElementById('vpayAmount').value = '';
+  document.getElementById('vpayNotes').value = '';
+  updateBalanceBadge('vpayVendorBalanceBadge', getVendorBalance(vendor.id), 'vendor');
+  showToast('Vendor Payment Saved!');
+}
+
+/* =========================================================
+   PAGE 3: SALES & SHOP PAYMENT LOGIC
+   ========================================================= */
+function setSalesTab(tab) {
+  document.getElementById('tabBtnSales').classList.toggle('active', tab === 'sales');
+  document.getElementById('tabBtnShopPay').classList.toggle('active', tab === 'payment');
+  document.getElementById('salesFormCard').style.display = tab === 'sales' ? 'block' : 'none';
+  document.getElementById('shopPayFormCard').style.display = tab === 'payment' ? 'block' : 'none';
+}
+
+function calcSalesTotal() {
+  const trays = parseFloat(document.getElementById('salTrays').value) || 0;
+  const rate = parseFloat(document.getElementById('salRate').value) || 0;
+  const roundOff = parseFloat(document.getElementById('salRoundOff').value) || 0;
+  const net = Math.max(0, Math.round(((trays * rate) - roundOff) * 100) / 100);
+  document.getElementById('salFormulaPreview').textContent = `(${trays} Trays × ₹${rate}) − ₹${roundOff} Round Off`;
+  document.getElementById('salTotalDisplay').textContent = fmtINR(net);
+  return net;
+}
+
+function saveSale() {
+  const date = document.getElementById('salDate').value;
+  const shopId = uiState.salShopId;
+  const trays = parseFloat(document.getElementById('salTrays').value) || 0;
+  const rate = parseFloat(document.getElementById('salRate').value) || 0;
+  const roundOff = parseFloat(document.getElementById('salRoundOff').value) || 0;
+  const paidNow = parseFloat(document.getElementById('salPaidNow').value) || 0;
+  const mode = uiState.salMode;
+
+  if (!date) return showToast('Please select a date');
+  if (!shopId) return showToast('Please select a Shop');
+  if (trays <= 0) return showToast('Enter valid Trays > 0');
+  if (rate <= 0) return showToast('Enter valid Rate > 0');
+
+  const net = calcSalesTotal();
+  if (net <= 0) return showToast('Net bill must be greater than ₹0');
+  if (paidNow < 0 || paidNow > net) return showToast('Paid Now cannot exceed Net Bill');
+
+  const shop = state.shops.find(s => s.id === shopId);
+  const nowIso = new Date().toISOString();
+  const linkId = paidNow > 0 ? genId('LNK') : '';
+  const effectiveSaleMode = paidNow > 0 ? 'Credit' : mode;
+
+  state.transactions.push({
+    id: genId('TX'),
+    date,
+    type: 'SALE',
+    partyId: shop.id,
+    partyName: shop.name,
+    trays,
+    marketRate: 0,
+    commission: 0,
+    rate,
+    roundOff,
+    amount: net,
+    paymentMode: effectiveSaleMode,
+    category: '',
+    notes: '',
+    linkId,
+    dirty: true,
+    deleted: false,
+    updatedAt: nowIso
+  });
+
+  if (paidNow > 0) {
+    const payMode = mode === 'Credit' ? 'Cash' : mode;
+    state.transactions.push({
+      id: genId('TX'),
+      date,
+      type: 'SHOP_PAYMENT',
+      partyId: shop.id,
+      partyName: shop.name,
+      trays: 0,
+      marketRate: 0,
+      commission: 0,
+      rate: 0,
+      roundOff: 0,
+      amount: paidNow,
+      paymentMode: payMode,
+      category: '',
+      notes: 'Paid with sale',
+      linkId,
+      dirty: true,
+      deleted: false,
+      updatedAt: nowIso
+    });
+  }
+
+  saveState();
+  document.getElementById('salTrays').value = '';
+  document.getElementById('salRoundOff').value = '';
+  document.getElementById('salPaidNow').value = '';
+  calcSalesTotal();
+  updateBalanceBadge('salShopBalanceBadge', getShopBalance(shop.id), 'shop');
+  showToast('Sale Saved!');
+}
+
+function saveShopPayment() {
+  const date = document.getElementById('spayDate').value;
+  const shopId = uiState.spayShopId;
+  const amount = parseFloat(document.getElementById('spayAmount').value) || 0;
+  const mode = uiState.spayMode;
+  const notes = document.getElementById('spayNotes').value.trim();
+
+  if (!date) return showToast('Please select a date');
+  if (!shopId) return showToast('Please select a Shop');
+  if (amount <= 0) return showToast('Enter valid Amount Received > 0');
+
+  const shop = state.shops.find(s => s.id === shopId);
+  state.transactions.push({
+    id: genId('TX'),
+    date,
+    type: 'SHOP_PAYMENT',
+    partyId: shop.id,
+    partyName: shop.name,
+    trays: 0,
+    marketRate: 0,
+    commission: 0,
+    rate: 0,
+    roundOff: 0,
+    amount,
+    paymentMode: mode,
+    category: '',
+    notes,
+    linkId: '',
+    dirty: true,
+    deleted: false,
+    updatedAt: new Date().toISOString()
+  });
+
+  saveState();
+  document.getElementById('spayAmount').value = '';
+  document.getElementById('spayNotes').value = '';
+  updateBalanceBadge('spayShopBalanceBadge', getShopBalance(shop.id), 'shop');
+  showToast('Shop Collection Saved!');
+}
+
+/* =========================================================
+   POPUPS: EXPENSE, VENDOR, SHOP, EDIT TRANSACTION
+   ========================================================= */
+function openExpenseModal(tx = null) {
+  const sel = document.getElementById('expCategory');
+  sel.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+  if (tx) {
+    document.getElementById('expModalTitle').textContent = 'Edit Expense';
+    document.getElementById('expEditId').value = tx.id;
+    document.getElementById('expDate').value = tx.date;
+    sel.value = tx.category;
+    document.getElementById('expAmount').value = tx.amount;
+    document.getElementById('expNotes').value = tx.notes || '';
+    selectMode('exp', tx.paymentMode || 'Cash');
+    document.getElementById('expDeleteBtn').style.display = 'block';
+  } else {
+    document.getElementById('expModalTitle').textContent = 'Add Expense';
+    document.getElementById('expEditId').value = '';
+    document.getElementById('expDate').value = todayStr();
+    document.getElementById('expAmount').value = '';
+    document.getElementById('expNotes').value = '';
+    selectMode('exp', 'Cash');
+    document.getElementById('expDeleteBtn').style.display = 'none';
+  }
+  openModal('expenseModal');
+}
+
+function quickAddCategory() {
+  const name = prompt('Enter new expense category name:');
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  if (!state.categories.includes(clean)) {
+    state.categories.push(clean);
+    saveState();
+  }
+  const sel = document.getElementById('expCategory');
+  sel.innerHTML = state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  sel.value = clean;
+}
+
+function saveExpense() {
+  const editId = document.getElementById('expEditId').value;
+  const date = document.getElementById('expDate').value;
+  const category = document.getElementById('expCategory').value;
+  const amount = parseFloat(document.getElementById('expAmount').value) || 0;
+  const notes = document.getElementById('expNotes').value.trim();
+  const mode = uiState.expMode;
+
+  if (!date) return showToast('Select expense date');
+  if (!category) return showToast('Select category');
+  if (amount <= 0) return showToast('Enter valid expense amount > 0');
+
+  if (editId) {
+    const idx = state.transactions.findIndex(t => t.id === editId);
+    if (idx >= 0) {
+      state.transactions[idx] = {
+        ...state.transactions[idx],
+        date,
+        category,
+        partyName: category,
+        amount,
+        paymentMode: mode,
+        notes,
+        dirty: true,
+        updatedAt: new Date().toISOString()
+      };
+    }
+  } else {
+    state.transactions.push({
+      id: genId('TX'),
+      date,
+      type: 'EXPENSE',
+      partyId: '',
+      partyName: category,
+      trays: 0,
+      marketRate: 0,
+      commission: 0,
+      rate: 0,
+      roundOff: 0,
+      amount,
+      paymentMode: mode,
+      category,
+      notes,
+      linkId: '',
+      dirty: true,
+      deleted: false,
+      updatedAt: new Date().toISOString()
+    });
+  }
+
+  saveState();
+  closeModal('expenseModal');
+  renderDashboard();
+  if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
+  showToast(editId ? 'Expense Updated' : 'Expense Saved!');
+}
+
+function deleteExpense() {
+  const editId = document.getElementById('expEditId').value;
+  if (!editId) return;
+  if (!confirm('Delete this expense entry? It will also be removed from Google Sheets on next sync.')) return;
+  const idx = state.transactions.findIndex(t => t.id === editId);
+  if (idx >= 0) {
+    state.transactions[idx].deleted = true;
+    state.transactions[idx].dirty = true;
+    state.transactions[idx].updatedAt = new Date().toISOString();
+  }
+  saveState();
+  closeModal('expenseModal');
+  renderDashboard();
+  if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
+  showToast('Expense Deleted');
+}
+
+/* ADD / EDIT VENDOR */
+function selectVendorOpenType(type) {
+  uiState.vendorOpenType = type;
+  document.querySelectorAll('#vendorOpenTypePills .mode-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.mode === type);
+  });
+}
+
+function openVendorModal(vendor = null) {
+  if (vendor) {
+    document.getElementById('vendorModalTitle').textContent = 'Edit Vendor';
+    document.getElementById('vendorEditId').value = vendor.id;
+    document.getElementById('vendorNameInput').value = vendor.name;
+    document.getElementById('vendorCommInput').value = vendor.defaultCommission || 0;
+    const ob = Number(vendor.openingBalance) || 0;
+    document.getElementById('vendorOpenBalInput').value = Math.abs(ob);
+    selectVendorOpenType(ob < 0 ? 'advance' : 'topay');
+  } else {
+    document.getElementById('vendorModalTitle').textContent = 'Add New Vendor';
+    document.getElementById('vendorEditId').value = '';
+    document.getElementById('vendorNameInput').value = '';
+    document.getElementById('vendorCommInput').value = '';
+    document.getElementById('vendorOpenBalInput').value = '';
+    selectVendorOpenType('topay');
+  }
+  openModal('vendorModal');
+}
+
+function saveVendor() {
+  const editId = document.getElementById('vendorEditId').value;
+  const name = document.getElementById('vendorNameInput').value.trim();
+  const comm = parseFloat(document.getElementById('vendorCommInput').value) || 0;
+  const rawOpen = Math.abs(parseFloat(document.getElementById('vendorOpenBalInput').value) || 0);
+  const openingBalance = uiState.vendorOpenType === 'advance' ? -rawOpen : rawOpen;
+
+  if (!name) return showToast('Enter Vendor Name');
+  const dup = state.vendors.find(v => !v.deleted && v.id !== editId && v.name.toLowerCase() === name.toLowerCase());
+  if (dup) return showToast('Vendor already exists');
+
+  if (editId) {
+    const idx = state.vendors.findIndex(v => v.id === editId);
+    if (idx >= 0) {
+      state.vendors[idx] = {
+        ...state.vendors[idx],
+        name,
+        defaultCommission: comm,
+        openingBalance,
+        dirty: true,
+        updatedAt: new Date().toISOString()
+      };
+    }
+    saveState();
+    closeModal('vendorModal');
+    showToast('Vendor Updated');
+  } else {
+    const newVendor = {
+      id: genId('VND'),
+      name,
+      defaultCommission: comm,
+      openingBalance,
+      carryoverBalance: 0,
+      dirty: true,
+      deleted: false,
+      updatedAt: new Date().toISOString()
+    };
+    state.vendors.push(newVendor);
+    saveState();
+    closeModal('vendorModal');
+    // Auto-select in active vendor dropdown
+    selectDropdownItem('purVendor', newVendor.id);
+    selectDropdownItem('vpayVendor', newVendor.id);
+    showToast('Vendor Added & Selected!');
+  }
+}
+
+/* ADD / EDIT SHOP */
+function openShopModal(shop = null) {
+  if (shop) {
+    document.getElementById('shopModalTitle').textContent = 'Edit Shop';
+    document.getElementById('shopEditId').value = shop.id;
+    document.getElementById('shopNameInput').value = shop.name;
+    document.getElementById('shopOpenBalInput').value = Number(shop.openingBalance) || 0;
+    document.getElementById('shopAreaInput').value = shop.area || '';
+    document.getElementById('shopRouteInput').value = shop.route || '';
+  } else {
+    document.getElementById('shopModalTitle').textContent = 'Add New Shop';
+    document.getElementById('shopEditId').value = '';
+    document.getElementById('shopNameInput').value = '';
+    document.getElementById('shopOpenBalInput').value = '';
+    document.getElementById('shopAreaInput').value = '';
+    document.getElementById('shopRouteInput').value = '';
+  }
+  openModal('shopModal');
+}
+
+function saveShop() {
+  const editId = document.getElementById('shopEditId').value;
+  const name = document.getElementById('shopNameInput').value.trim();
+  const openingBalance = Math.abs(parseFloat(document.getElementById('shopOpenBalInput').value) || 0);
+  const area = document.getElementById('shopAreaInput').value.trim();
+  const route = document.getElementById('shopRouteInput').value.trim();
+
+  if (!name) return showToast('Enter Shop Name');
+  const dup = state.shops.find(s => !s.deleted && s.id !== editId && s.name.toLowerCase() === name.toLowerCase());
+  if (dup) return showToast('Shop already exists');
+
+  if (editId) {
+    const idx = state.shops.findIndex(s => s.id === editId);
+    if (idx >= 0) {
+      state.shops[idx] = {
+        ...state.shops[idx],
+        name,
+        openingBalance,
+        area,
+        route,
+        dirty: true,
+        updatedAt: new Date().toISOString()
+      };
+    }
+    saveState();
+    closeModal('shopModal');
+    showToast('Shop Updated');
+  } else {
+    const newShop = {
+      id: genId('SHP'),
+      name,
+      openingBalance,
+      carryoverBalance: 0,
+      area,
+      route,
+      dirty: true,
+      deleted: false,
+      updatedAt: new Date().toISOString()
+    };
+    state.shops.push(newShop);
+    saveState();
+    closeModal('shopModal');
+    selectDropdownItem('salShop', newShop.id);
+    selectDropdownItem('spayShop', newShop.id);
+    showToast('Shop Added & Selected!');
+  }
+}
+
+/* MANAGE MASTERS MODAL */
+function openManageModal(type) {
+  const titleEl = document.getElementById('manageModalTitle');
+  const bodyEl = document.getElementById('manageModalBody');
+
+  if (type === 'vendors') {
+    titleEl.textContent = 'Manage Vendors';
+    const list = state.vendors.filter(v => !v.deleted);
+    bodyEl.innerHTML = `
+      <button class="btn-primary" style="margin-bottom:14px;" onclick="closeModal('manageModal'); openVendorModal()">+ Add New Vendor</button>
+      ${list.length === 0 ? '<div style="text-align:center;color:var(--text-muted);padding:16px;">No vendors added yet.</div>' : list.map(v => `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-party">${escapeHtml(v.name)}</div>
+            <div class="tx-meta">Default Comm: ₹${v.defaultCommission || 0} • Due: ${fmtINR(getVendorBalance(v.id))}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-secondary" style="padding:6px 10px;" onclick='closeModal("manageModal"); openVendorModal(${JSON.stringify(v)})'>Edit</button>
+            <button class="btn-danger" style="padding:6px 10px;" onclick="deleteMaster('vendor','${v.id}')">Del</button>
+          </div>
+        </div>
+      `).join('')}
+    `;
+  } else if (type === 'shops') {
+    titleEl.textContent = 'Manage Shops';
+    const list = state.shops.filter(s => !s.deleted);
+    bodyEl.innerHTML = `
+      <button class="btn-primary" style="margin-bottom:14px;" onclick="closeModal('manageModal'); openShopModal()">+ Add New Shop</button>
+      ${list.length === 0 ? '<div style="text-align:center;color:var(--text-muted);padding:16px;">No shops added yet.</div>' : list.map(s => `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-party">${escapeHtml(s.name)}</div>
+            <div class="tx-meta">${s.area ? escapeHtml(s.area) + ' • ' : ''}Due: ${fmtINR(getShopBalance(s.id))}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-secondary" style="padding:6px 10px;" onclick='closeModal("manageModal"); openShopModal(${JSON.stringify(s)})'>Edit</button>
+            <button class="btn-danger" style="padding:6px 10px;" onclick="deleteMaster('shop','${s.id}')">Del</button>
+          </div>
+        </div>
+      `).join('')}
+    `;
+  } else if (type === 'categories') {
+    titleEl.textContent = 'Expense Categories';
+    bodyEl.innerHTML = `
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input type="text" id="newCatInput" class="input-ctrl" placeholder="New category name" />
+        <button class="btn-primary" style="width:auto;margin-top:0;padding:0 18px;" onclick="addCategoryFromManage()">Add</button>
+      </div>
+      ${state.categories.map((c, i) => `
+        <div class="tx-item">
+          <div class="tx-party">${escapeHtml(c)}</div>
+          <button class="btn-danger" style="padding:5px 10px;" onclick="removeCategory(${i})">Remove</button>
+        </div>
+      `).join('')}
+    `;
+  }
+  openModal('manageModal');
+}
+
+function deleteMaster(kind, id) {
+  if (!confirm(`Delete this ${kind}? Existing history remains intact.`)) return;
+  const arr = kind === 'vendor' ? state.vendors : state.shops;
+  const item = arr.find(x => x.id === id);
+  if (item) {
+    item.deleted = true;
+    item.dirty = true;
+    item.updatedAt = new Date().toISOString();
+    saveState();
+    openManageModal(kind === 'vendor' ? 'vendors' : 'shops');
+    showToast('Deleted');
+  }
+}
+
+function addCategoryFromManage() {
+  const val = document.getElementById('newCatInput').value.trim();
+  if (!val) return;
+  if (!state.categories.includes(val)) {
+    state.categories.push(val);
+    saveState();
+  }
+  openManageModal('categories');
+}
+
+function removeCategory(idx) {
+  if (state.categories.length <= 1) return showToast('At least 1 category required');
+  state.categories.splice(idx, 1);
+  saveState();
+  openManageModal('categories');
+}
+
+/* EDIT / DELETE TRANSACTION */
+function openEditTx(id) {
+  const tx = state.transactions.find(t => t.id === id && !t.deleted);
+  if (!tx) return showToast('Historical cloud records (>90 days) are read-only');
+  if (tx.type === 'EXPENSE') {
+    openExpenseModal(tx);
+    return;
+  }
+
+  document.getElementById('editTxId').value = tx.id;
+  document.getElementById('editTxDate').value = tx.date;
+  document.getElementById('editTxTitle').textContent = `Edit ${tx.type.replace('_', ' ')} — ${tx.partyName}`;
+
+  const dyn = document.getElementById('editTxDynamicFields');
+  if (tx.type === 'PURCHASE') {
+    dyn.innerHTML = `
+      <div class="row-2">
+        <div class="form-group"><label class="form-label">Market Rate</label><input type="number" id="etxMarketRate" class="input-ctrl" value="${tx.marketRate}" step="0.5"/></div>
+        <div class="form-group"><label class="form-label">Commission</label><input type="number" id="etxComm" class="input-ctrl" value="${tx.commission}" step="0.5"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Trays</label><input type="number" id="etxTrays" class="input-ctrl" value="${tx.trays}"/></div>
+      <div class="form-group"><label class="form-label">Payment Mode</label>
+        <select id="etxMode" class="input-ctrl">
+          <option ${tx.paymentMode==='Credit'?'selected':''}>Credit</option>
+          <option ${tx.paymentMode==='Cash'?'selected':''}>Cash</option>
+          <option ${tx.paymentMode==='UPI'?'selected':''}>UPI</option>
+          <option ${tx.paymentMode==='Bank Transfer'?'selected':''}>Bank Transfer</option>
+        </select>
+      </div>
+    `;
+  } else if (tx.type === 'SALE') {
+    dyn.innerHTML = `
+      <div class="row-2">
+        <div class="form-group"><label class="form-label">Trays</label><input type="number" id="etxTrays" class="input-ctrl" value="${tx.trays}"/></div>
+        <div class="form-group"><label class="form-label">Rate</label><input type="number" id="etxRate" class="input-ctrl" value="${tx.rate}" step="0.5"/></div>
+      </div>
+      <div class="form-group"><label class="form-label">Round Off (Subtracted)</label><input type="number" id="etxRoundOff" class="input-ctrl" value="${tx.roundOff || 0}"/></div>
+      <div class="form-group"><label class="form-label">Payment Mode</label>
+        <select id="etxMode" class="input-ctrl">
+          <option ${tx.paymentMode==='Credit'?'selected':''}>Credit</option>
+          <option ${tx.paymentMode==='Cash'?'selected':''}>Cash</option>
+          <option ${tx.paymentMode==='UPI'?'selected':''}>UPI</option>
+          <option ${tx.paymentMode==='Bank Transfer'?'selected':''}>Bank Transfer</option>
+        </select>
+      </div>
+    `;
+  } else {
+    dyn.innerHTML = `
+      <div class="form-group"><label class="form-label">Amount (₹)</label><input type="number" id="etxAmount" class="input-ctrl" value="${tx.amount}"/></div>
+      <div class="form-group"><label class="form-label">Payment Mode</label>
+        <select id="etxMode" class="input-ctrl">
+          <option ${tx.paymentMode==='Cash'?'selected':''}>Cash</option>
+          <option ${tx.paymentMode==='UPI'?'selected':''}>UPI</option>
+          <option ${tx.paymentMode==='Bank Transfer'?'selected':''}>Bank Transfer</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Notes</label><input type="text" id="etxNotes" class="input-ctrl" value="${escapeHtml(tx.notes || '')}"/></div>
+    `;
+  }
+  openModal('editTxModal');
+}
+
+function updateTransaction() {
+  const id = document.getElementById('editTxId').value;
+  const tx = state.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const date = document.getElementById('editTxDate').value;
+  if (!date) return showToast('Date is required');
+
+  tx.date = date;
+  tx.paymentMode = document.getElementById('etxMode').value;
+
+  if (tx.type === 'PURCHASE') {
+    const mr = parseFloat(document.getElementById('etxMarketRate').value) || 0;
+    const cm = parseFloat(document.getElementById('etxComm').value) || 0;
+    const tr = parseFloat(document.getElementById('etxTrays').value) || 0;
+    if (mr <= 0 || tr <= 0) return showToast('Invalid rate or trays');
+    tx.marketRate = mr;
+    tx.commission = cm;
+    tx.rate = mr - cm;
+    tx.trays = tr;
+    tx.amount = Math.round((mr - cm) * tr * 100) / 100;
+  } else if (tx.type === 'SALE') {
+    const tr = parseFloat(document.getElementById('etxTrays').value) || 0;
+    const rt = parseFloat(document.getElementById('etxRate').value) || 0;
+    const ro = parseFloat(document.getElementById('etxRoundOff').value) || 0;
+    if (tr <= 0 || rt <= 0) return showToast('Invalid trays or rate');
+    tx.trays = tr;
+    tx.rate = rt;
+    tx.roundOff = ro;
+    tx.amount = Math.max(0, Math.round(((tr * rt) - ro) * 100) / 100);
+  } else {
+    const amt = parseFloat(document.getElementById('etxAmount').value) || 0;
+    if (amt <= 0) return showToast('Amount must be > 0');
+    tx.amount = amt;
+    tx.notes = document.getElementById('etxNotes').value.trim();
+  }
+
+  tx.dirty = true;
+  tx.updatedAt = new Date().toISOString();
+  saveState();
+  closeModal('editTxModal');
+  renderDashboard();
+  if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
+  showToast('Entry Updated!');
+}
+
+function deleteTransaction() {
+  const id = document.getElementById('editTxId').value;
+  const tx = state.transactions.find(t => t.id === id);
+  if (!tx) return;
+  const msg = tx.linkId
+    ? 'This entry has a linked partial payment. Delete both linked entries?'
+    : 'Are you sure you want to delete this entry?';
+  if (!confirm(msg)) return;
+
+  const nowIso = new Date().toISOString();
+  if (tx.linkId) {
+    state.transactions.forEach(item => {
+      if (item.linkId === tx.linkId) {
+        item.deleted = true;
+        item.dirty = true;
+        item.updatedAt = nowIso;
+      }
+    });
+  } else {
+    tx.deleted = true;
+    tx.dirty = true;
+    tx.updatedAt = nowIso;
+  }
+
+  saveState();
+  closeModal('editTxModal');
+  renderDashboard();
+  if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
+  showToast('Entry Deleted');
+}
+
+/* =========================================================
+   PAGE 4: STATEMENTS, DAY BOOK & PDF / WHATSAPP EXPORT
+   ========================================================= */
+let currentReportSnapshot = null;
+
+function setStatementTab(tab) {
+  uiState.stmtTab = tab;
+  ['shop', 'vendor', 'expense', 'daybook'].forEach(t => {
+    const btnId = 'stTab' + t.charAt(0).toUpperCase() + t.slice(1);
+    document.getElementById(btnId).classList.toggle('active', t === tab);
+  });
+
+  if (tab === 'daybook') {
+    document.getElementById('stmtFromDate').value = todayStr();
+    document.getElementById('stmtToDate').value = todayStr();
+    document.getElementById('stmtPartyFilterWrap').style.display = 'none';
+    document.getElementById('daybookSummaryBox').style.display = 'block';
+  } else {
+    document.getElementById('stmtPartyFilterWrap').style.display = 'block';
+    document.getElementById('daybookSummaryBox').style.display = 'none';
+    populateStatementPartyDropdown();
+  }
+  renderStatement();
+}
+
+function populateStatementPartyDropdown() {
+  const tab = uiState.stmtTab;
+  const lbl = document.getElementById('stmtFilterLabel');
+  const sel = document.getElementById('stmtPartySelect');
+  if (tab === 'shop') {
+    lbl.textContent = 'Select Shop';
+    sel.innerHTML = `<option value="">All Shops</option>` +
+      state.shops.filter(s => !s.deleted).map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+  } else if (tab === 'vendor') {
+    lbl.textContent = 'Select Vendor';
+    sel.innerHTML = `<option value="">All Vendors</option>` +
+      state.vendors.filter(v => !v.deleted).map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+  } else if (tab === 'expense') {
+    lbl.textContent = 'Filter Category';
+    sel.innerHTML = `<option value="">All Categories</option>` +
+      state.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  }
+}
+
+function applyDatePreset(preset, btnEl) {
+  document.querySelectorAll('#datePresetRow .chip-btn').forEach(b => b.classList.remove('primary'));
+  if (btnEl) btnEl.classList.add('primary');
+  const today = todayStr();
+  if (preset === 'today') {
+    document.getElementById('stmtFromDate').value = today;
+    document.getElementById('stmtToDate').value = today;
+  } else if (preset === 'week') {
+    document.getElementById('stmtFromDate').value = daysAgoStr(6);
+    document.getElementById('stmtToDate').value = today;
+  } else if (preset === 'month') {
+    const d = new Date();
+    const first = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+    document.getElementById('stmtFromDate').value = first;
+    document.getElementById('stmtToDate').value = today;
+  }
+  renderStatement();
+}
+
+async function renderStatement() {
+  const tab = uiState.stmtTab;
+  const fromDate = document.getElementById('stmtFromDate').value || todayStr();
+  const toDate = document.getElementById('stmtToDate').value || todayStr();
+  const filterVal = document.getElementById('stmtPartySelect').value;
+  const cutoff90 = daysAgoStr(90);
+  const needsCloud = fromDate < cutoff90;
+
+  let txSource = state.transactions.filter(t => !t.deleted);
+  const cloudNotice = document.getElementById('cloudNotice');
+
+  if (needsCloud) {
+    cloudNotice.style.display = 'block';
+    if (!navigator.onLine || !state.scriptUrl) {
+      cloudNotice.textContent = '⚠ Offline or Google Sheet URL missing — showing local 90-day data only.';
+    } else {
+      cloudNotice.textContent = '☁ Fetching >90 day historical records from Google Sheets...';
+      try {
+        const res = await fetch(state.scriptUrl, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'queryStatement',
+            fromDate,
+            toDate,
+            statementType: tab,
+            partyId: (tab === 'shop' || tab === 'vendor') ? filterVal : '',
+            category: tab === 'expense' ? filterVal : ''
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'ok' && Array.isArray(data.transactions)) {
+          txSource = data.transactions;
+          cloudNotice.textContent = '☁ Showing historical records fetched from Google Sheets.';
+        }
+      } catch (e) {
+        cloudNotice.textContent = '⚠ Could not reach Google Sheets — showing local data.';
+      }
+    }
+  } else {
+    cloudNotice.style.display = 'none';
+  }
+
+  const thead = document.getElementById('stmtThead');
+  const tbody = document.getElementById('stmtTbody');
+  const footer = document.getElementById('pinnedFooterContent');
+
+  if (tab === 'shop') {
+    const partyName = filterVal ? (state.shops.find(s => s.id === filterVal)?.name || 'Shop') : 'All Shops';
+    document.getElementById('stmtTableHeading').textContent = `Shop Statement — ${partyName}`;
+
+    // Opening balance before fromDate
+    let openBal = 0;
+    const shopsToSum = filterVal ? state.shops.filter(s => s.id === filterVal) : state.shops.filter(s => !s.deleted);
+    shopsToSum.forEach(s => {
+      openBal += (Number(s.openingBalance) || 0) + (needsCloud ? 0 : (Number(s.carryoverBalance) || 0));
+    });
+    txSource.forEach(t => {
+      if (t.date >= fromDate) return;
+      if (filterVal && t.partyId !== filterVal) return;
+      if (t.type === 'SALE' && t.paymentMode === 'Credit') openBal += Number(t.amount) || 0;
+      if (t.type === 'SHOP_PAYMENT') openBal -= Number(t.amount) || 0;
+    });
+
+    const rows = txSource
+      .filter(t => t.date >= fromDate && t.date <= toDate && (t.type === 'SALE' || t.type === 'SHOP_PAYMENT') && (!filterVal || t.partyId === filterVal))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    let totalTrays = 0, totalBilled = 0, totalPaid = 0, running = openBal;
+    thead.innerHTML = `<tr><th>Date</th><th>Shop / Details</th><th class="num">Trays</th><th class="num">Bill</th><th class="num">Paid</th></tr>`;
+
+    tbody.innerHTML = rows.length === 0
+      ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No shop transactions in selected period.</td></tr>`
+      : rows.map(r => {
+        const isSale = r.type === 'SALE';
+        const amt = Number(r.amount) || 0;
+        const tr = isSale ? (Number(r.trays) || 0) : 0;
+        const bill = isSale ? amt : 0;
+        const paid = !isSale ? amt : (r.paymentMode !== 'Credit' ? amt : 0);
+        totalTrays += tr;
+        totalBilled += bill;
+        totalPaid += paid;
+        if (isSale && r.paymentMode === 'Credit') running += amt;
+        if (!isSale) running -= amt;
+        return `
+          <tr class="clickable" onclick="openEditTx('${r.id}')">
+            <td>${r.date.slice(5)}</td>
+            <td>${escapeHtml(r.partyName)}<br><small style="color:var(--text-muted);">${isSale ? `@ ₹${r.rate} (${r.paymentMode})` : `Collection (${r.paymentMode})`}</small></td>
+            <td class="num">${tr || '-'}</td>
+            <td class="num">${bill ? fmtINR(bill) : '-'}</td>
+            <td class="num" style="color:var(--success);">${paid ? fmtINR(paid) : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+    document.getElementById('stmtRowCount').textContent = `${rows.length} entries`;
+    footer.innerHTML = `
+      <div class="pinned-item"><small>Opening</small><strong>${fmtINR(openBal)}</strong></div>
+      <div class="pinned-item"><small>Trays</small><strong>${totalTrays}</strong></div>
+      <div class="pinned-item"><small>Billed</small><strong>${fmtINR(totalBilled)}</strong></div>
+      <div class="pinned-item"><small>Paid</small><strong>${fmtINR(totalPaid)}</strong></div>
+      <div class="pinned-item"><small>Closing</small><strong style="color:#4DABF7;">${fmtINR(running)}</strong></div>
+    `;
+
+    currentReportSnapshot = {
+      title: `Shop Statement — ${partyName}`,
+      period: `${fromDate} to ${toDate}`,
+      headers: ['Date', 'Shop / Description', 'Trays', 'Billed (Rs)', 'Paid (Rs)'],
+      rows: rows.map(r => {
+        const isSale = r.type === 'SALE';
+        const amt = Number(r.amount) || 0;
+        return [
+          r.date,
+          `${r.partyName} (${isSale ? 'Rate ' + r.rate + ' - ' + r.paymentMode : 'Payment - ' + r.paymentMode})`,
+          isSale ? String(r.trays) : '-',
+          isSale ? amt.toFixed(2) : '-',
+          (!isSale || r.paymentMode !== 'Credit') ? amt.toFixed(2) : '-'
+        ];
+      }),
+      summary: `Opening: Rs.${openBal.toFixed(2)} | Trays: ${totalTrays} | Billed: Rs.${totalBilled.toFixed(2)} | Paid: Rs.${totalPaid.toFixed(2)} | Closing: Rs.${running.toFixed(2)}`
+    };
+  } else if (tab === 'vendor') {
+    const partyName = filterVal ? (state.vendors.find(v => v.id === filterVal)?.name || 'Vendor') : 'All Vendors';
+    document.getElementById('stmtTableHeading').textContent = `Vendor Statement — ${partyName}`;
+
+    let openBal = 0;
+    const vList = filterVal ? state.vendors.filter(v => v.id === filterVal) : state.vendors.filter(v => !v.deleted);
+    vList.forEach(v => {
+      openBal += (Number(v.openingBalance) || 0) + (needsCloud ? 0 : (Number(v.carryoverBalance) || 0));
+    });
+    txSource.forEach(t => {
+      if (t.date >= fromDate) return;
+      if (filterVal && t.partyId !== filterVal) return;
+      if (t.type === 'PURCHASE' && t.paymentMode === 'Credit') openBal += Number(t.amount) || 0;
+      if (t.type === 'VENDOR_PAYMENT') openBal -= Number(t.amount) || 0;
+    });
+
+    const rows = txSource
+      .filter(t => t.date >= fromDate && t.date <= toDate && (t.type === 'PURCHASE' || t.type === 'VENDOR_PAYMENT') && (!filterVal || t.partyId === filterVal))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    let totalTrays = 0, totalBilled = 0, totalPaid = 0, running = openBal;
+    thead.innerHTML = `<tr><th>Date</th><th>Vendor / Details</th><th class="num">Trays</th><th class="num">Bill</th><th class="num">Paid</th></tr>`;
+
+    tbody.innerHTML = rows.length === 0
+      ? `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:18px;">No vendor transactions in selected period.</td></tr>`
+      : rows.map(r => {
+        const isPur = r.type === 'PURCHASE';
+        const amt = Number(r.amount) || 0;
+        const tr = isPur ? (Number(r.trays) || 0) : 0;
+        const bill = isPur ? amt : 0;
+        const paid = !isPur ? amt : (r.paymentMode !== 'Credit' ? amt : 0);
+        totalTrays += tr;
+        totalBilled += bill;
+        totalPaid += paid;
+        if (isPur && r.paymentMode === 'Credit') running += amt;
+        if (!isPur) running -= amt;
+        return `
+          <tr class="clickable" onclick="openEditTx('${r.id}')">
+            <td>${r.date.slice(5)}</td>
+            <td>${escapeHtml(r.partyName)}<br><small style="color:var(--text-muted);">${isPur ? `Mkt ₹${r.marketRate} − Comm ₹${r.commission}` : `Paid (${r.paymentMode})`}</small></td>
+            <td class="num">${tr || '-'}</td>
+            <td class="num">${bill ? fmtINR(bill) : '-'}</td>
+            <td class="num" style="color:var(--success);">${paid ? fmtINR(paid) : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+    document.getElementById('stmtRowCount').textContent = `${rows.length} entries`;
+    footer.innerHTML = `
+      <div class="pinned-item"><small>Opening</small><strong>${fmtINR(openBal)}</strong></div>
+      <div class="pinned-item"><small>Trays</small><strong>${totalTrays}</strong></div>
+      <div class="pinned-item"><small>Billed</small><strong>${fmtINR(totalBilled)}</strong></div>
+      <div class="pinned-item"><small>Paid</small><strong>${fmtINR(totalPaid)}</strong></div>
+      <div class="pinned-item"><small>Closing</small><strong style="color:#4DABF7;">${fmtINR(running)}</strong></div>
+    `;
+
+    currentReportSnapshot = {
+      title: `Vendor Statement — ${partyName}`,
+      period: `${fromDate} to ${toDate}`,
+      headers: ['Date', 'Vendor / Description', 'Trays', 'Billed (Rs)', 'Paid (Rs)'],
+      rows: rows.map(r => {
+        const isPur = r.type === 'PURCHASE';
+        const amt = Number(r.amount) || 0;
+        return [
+          r.date,
+          `${r.partyName} (${isPur ? 'Mkt ' + r.marketRate + ' - Comm ' + r.commission : 'Payment - ' + r.paymentMode})`,
+          isPur ? String(r.trays) : '-',
+          isPur ? amt.toFixed(2) : '-',
+          (!isPur || r.paymentMode !== 'Credit') ? amt.toFixed(2) : '-'
+        ];
+      }),
+      summary: `Opening: Rs.${openBal.toFixed(2)} | Trays: ${totalTrays} | Billed: Rs.${totalBilled.toFixed(2)} | Paid: Rs.${totalPaid.toFixed(2)} | Closing: Rs.${running.toFixed(2)}`
+    };
+  } else if (tab === 'expense') {
+    document.getElementById('stmtTableHeading').textContent = `Expenses — ${filterVal || 'All Categories'}`;
+    const rows = txSource
+      .filter(t => t.date >= fromDate && t.date <= toDate && t.type === 'EXPENSE' && (!filterVal || t.category === filterVal))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    let totalExp = 0, cashExp = 0, bankExp = 0;
+    thead.innerHTML = `<tr><th>Date</th><th>Category & Notes</th><th>Mode</th><th class="num">Amount</th></tr>`;
+    tbody.innerHTML = rows.length === 0
+      ? `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">No expenses in selected period.</td></tr>`
+      : rows.map(r => {
+        const amt = Number(r.amount) || 0;
+        totalExp += amt;
+        if (r.paymentMode === 'Cash') cashExp += amt; else bankExp += amt;
+        return `
+          <tr class="clickable" onclick="openEditTx('${r.id}')">
+            <td>${r.date.slice(5)}</td>
+            <td>${escapeHtml(r.category)}${r.notes ? `<br><small style="color:var(--text-muted);">${escapeHtml(r.notes)}</small>` : ''}</td>
+            <td>${escapeHtml(r.paymentMode)}</td>
+            <td class="num" style="color:var(--danger);">${fmtINR(amt)}</td>
+          </tr>
+        `;
+      }).join('');
+
+    document.getElementById('stmtRowCount').textContent = `${rows.length} entries`;
+    footer.innerHTML = `
+      <div class="pinned-item"><small>Cash</small><strong>${fmtINR(cashExp)}</strong></div>
+      <div class="pinned-item"><small>UPI / Bank</small><strong>${fmtINR(bankExp)}</strong></div>
+      <div class="pinned-item"><small>Total Expenses</small><strong style="color:#FF8787;">${fmtINR(totalExp)}</strong></div>
+    `;
+
+    currentReportSnapshot = {
+      title: `Expense Report — ${filterVal || 'All Categories'}`,
+      period: `${fromDate} to ${toDate}`,
+      headers: ['Date', 'Category', 'Mode', 'Notes', 'Amount (Rs)'],
+      rows: rows.map(r => [r.date, r.category, r.paymentMode, r.notes || '-', (Number(r.amount) || 0).toFixed(2)]),
+      summary: `Cash: Rs.${cashExp.toFixed(2)} | UPI/Bank: Rs.${bankExp.toFixed(2)} | Total Expenses: Rs.${totalExp.toFixed(2)}`
+    };
+  } else if (tab === 'daybook') {
+    document.getElementById('stmtTableHeading').textContent = `Day Book Entries`;
+    const rows = txSource
+      .filter(t => t.date >= fromDate && t.date <= toDate)
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    let sales = 0, purchases = 0, expenses = 0, cashIn = 0, cashOut = 0;
+    thead.innerHTML = `<tr><th>Date</th><th>Type & Party</th><th>Mode</th><th class="num">Amount</th></tr>`;
+    tbody.innerHTML = rows.length === 0
+      ? `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">No records for selected date(s).</td></tr>`
+      : rows.map(r => {
+        const amt = Number(r.amount) || 0;
+        if (r.type === 'SALE') {
+          sales += amt;
+          if (r.paymentMode !== 'Credit') cashIn += amt;
+        } else if (r.type === 'SHOP_PAYMENT') {
+          cashIn += amt;
+        } else if (r.type === 'PURCHASE') {
+          purchases += amt;
+          if (r.paymentMode !== 'Credit') cashOut += amt;
+        } else if (r.type === 'VENDOR_PAYMENT') {
+          cashOut += amt;
+        } else if (r.type === 'EXPENSE') {
+          expenses += amt;
+          cashOut += amt;
+        }
+        return `
+          <tr class="clickable" onclick="openEditTx('${r.id}')">
+            <td>${r.date.slice(5)}</td>
+            <td><strong>${r.type.replace('_', ' ')}</strong><br><small style="color:var(--text-muted);">${escapeHtml(r.partyName || r.category)}</small></td>
+            <td>${escapeHtml(r.paymentMode)}</td>
+            <td class="num">${fmtINR(amt)}</td>
+          </tr>
+        `;
+      }).join('');
+
+    const netProfit = sales - purchases - expenses;
+    document.getElementById('dbSales').textContent = fmtINR(sales);
+    document.getElementById('dbPurchases').textContent = fmtINR(purchases);
+    document.getElementById('dbExpenses').textContent = fmtINR(expenses);
+    document.getElementById('dbNetProfit').textContent = fmtINR(netProfit);
+    document.getElementById('stmtRowCount').textContent = `${rows.length} entries`;
+
+    footer.innerHTML = `
+      <div class="pinned-item"><small>Cash/UPI In</small><strong style="color:#69DB7C;">${fmtINR(cashIn)}</strong></div>
+      <div class="pinned-item"><small>Cash/UPI Out</small><strong style="color:#FF8787;">${fmtINR(cashOut)}</strong></div>
+      <div class="pinned-item"><small>Net Profit</small><strong style="color:#4DABF7;">${fmtINR(netProfit)}</strong></div>
+    `;
+
+    currentReportSnapshot = {
+      title: `TSR Egg Shop — Day Book`,
+      period: `${fromDate} to ${toDate}`,
+      headers: ['Date', 'Type', 'Party / Category', 'Mode', 'Amount (Rs)'],
+      rows: rows.map(r => [r.date, r.type, r.partyName || r.category, r.paymentMode, (Number(r.amount) || 0).toFixed(2)]),
+      summary: `Sales: Rs.${sales.toFixed(2)} | Purchases: Rs.${purchases.toFixed(2)} | Expenses: Rs.${expenses.toFixed(2)} | Net Profit: Rs.${netProfit.toFixed(2)}`
+    };
+  }
+}
+
+async function exportStatementPDF(mode) {
+  if (!currentReportSnapshot) return;
+  if (!window.jspdf) {
+    showToast('PDF library still loading...');
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.setFillColor(28, 126, 214);
+  doc.rect(0, 0, 210, 28, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(18);
+  doc.setFont(undefined, 'bold');
+  doc.text('TSR Egg Shop', 14, 13);
+  doc.setFontSize(11);
+  doc.setFont(undefined, 'normal');
+  doc.text(`${currentReportSnapshot.title}  |  ${currentReportSnapshot.period}`, 14, 22);
+
+  doc.autoTable({
+    startY: 34,
+    head: [currentReportSnapshot.headers],
+    body: currentReportSnapshot.rows.length ? currentReportSnapshot.rows : [['-', 'No records in period', '-', '-', '-']],
+    theme: 'grid',
+    headStyles: { fillColor: [28, 126, 214], textColor: 255, fontStyle: 'bold' },
+    styles: { fontSize: 9, cellPadding: 3 }
+  });
+
+  const finalY = doc.lastAutoTable.finalY + 10;
+  doc.setTextColor(20, 33, 61);
+  doc.setFontSize(10);
+  doc.setFont(undefined, 'bold');
+  doc.text(currentReportSnapshot.summary, 14, finalY);
+
+  const fileName = `TSR_Egg_Shop_${uiState.stmtTab}_${todayStr()}.pdf`;
+
+  if (mode === 'whatsapp') {
+    const blob = doc.output('blob');
+    const file = new File([blob], fileName, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        // Strictly send ONLY the PDF file (no text/message)
+        await navigator.share({ files: [file] });
+        return;
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+      }
+    }
+    doc.save(fileName);
+    showToast('PDF downloaded — attach directly in WhatsApp');
+  } else {
+    doc.save(fileName);
+    showToast('PDF Downloaded!');
+  }
+}
+
+/* =========================================================
+   CLOUD SYNC (HOURLY AUTO-BACKUP, BACKUP NOW, RESTORE & 90-DAY PRUNE)
+   ========================================================= */
+function updateSyncBadge() {
+  const dirtyCount =
+    state.transactions.filter(t => t.dirty).length +
+    state.vendors.filter(v => v.dirty).length +
+    state.shops.filter(s => s.dirty).length;
+
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  if (!navigator.onLine) {
+    dot.className = 'sync-dot offline';
+    txt.textContent = dirtyCount > 0 ? `Offline (${dirtyCount})` : 'Offline';
+  } else if (dirtyCount > 0) {
+    dot.className = 'sync-dot pending';
+    txt.textContent = `Pending (${dirtyCount})`;
+  } else {
+    dot.className = 'sync-dot';
+    txt.textContent = 'Synced';
+  }
+}
+
+function saveScriptUrl() {
+  const url = document.getElementById('scriptUrlInput').value.trim();
+  state.scriptUrl = url;
+  saveState();
+  showToast('Google Apps Script URL Saved!');
+}
+
+async function syncNow(manual = false) {
+  if (!state.scriptUrl) {
+    if (manual) showToast('Set Google Apps Script URL in Menu first');
+    return false;
+  }
+  if (!navigator.onLine) {
+    if (manual) showToast('Device is offline — will auto-sync when online');
+    return false;
+  }
+
+  const dirtyTx = state.transactions.filter(t => t.dirty);
+  const dirtyVendors = state.vendors.filter(v => v.dirty);
+  const dirtyShops = state.shops.filter(s => s.dirty);
+
+  if (!manual && dirtyTx.length === 0 && dirtyVendors.length === 0 && dirtyShops.length === 0) {
+    return true;
+  }
+
+  if (manual) showToast('Backing up to Google Sheets...');
+
+  try {
+    const res = await fetch(state.scriptUrl, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'sync',
+        transactions: dirtyTx,
+        vendors: dirtyVendors,
+        shops: dirtyShops,
+        meta: [
+          { key: 'todaysRate', value: String(state.todaysRate || 0), updatedAt: new Date().toISOString() },
+          { key: 'categories', value: JSON.stringify(state.categories), updatedAt: new Date().toISOString() }
+        ]
+      })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      // Acknowledge-First: clear dirty flags ONLY after 200 OK
+      dirtyTx.forEach(t => t.dirty = false);
+      dirtyVendors.forEach(v => v.dirty = false);
+      dirtyShops.forEach(s => s.dirty = false);
+      state.lastSyncAt = new Date().toISOString();
+      saveState();
+      renderDashboard();
+      if (manual) showToast('☁ Backup Complete!');
+      return true;
+    } else {
+      if (manual) showToast('Sync error: ' + (data.message || 'Check Script URL'));
+      return false;
+    }
+  } catch (e) {
+    if (manual) showToast('Backup failed — check internet or Script URL');
+    return false;
+  }
+}
+
+async function restoreFromCloud() {
+  if (!state.scriptUrl) return showToast('Set Google Apps Script URL first');
+  if (!navigator.onLine) return showToast('Internet required to restore');
+  if (!confirm('Restore last 90 days of transactions, vendors, shops & carryover balances from Google Sheets?')) return;
+
+  showToast('Restoring from Google Sheets...');
+  try {
+    const res = await fetch(state.scriptUrl, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'restore',
+        cutoffDate: daysAgoStr(90)
+      })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      state.vendors = (data.vendors || []).map(v => ({
+        ...v,
+        defaultCommission: Number(v.defaultCommission) || 0,
+        openingBalance: Number(v.openingBalance) || 0,
+        carryoverBalance: Number(v.carryoverBalance) || 0,
+        dirty: false,
+        deleted: false
+      }));
+      state.shops = (data.shops || []).map(s => ({
+        ...s,
+        openingBalance: Number(s.openingBalance) || 0,
+        carryoverBalance: Number(s.carryoverBalance) || 0,
+        dirty: false,
+        deleted: false
+      }));
+      state.transactions = (data.transactions || []).map(t => ({
+        ...t,
+        trays: Number(t.trays) || 0,
+        marketRate: Number(t.marketRate) || 0,
+        commission: Number(t.commission) || 0,
+        rate: Number(t.rate) || 0,
+        roundOff: Number(t.roundOff) || 0,
+        amount: Number(t.amount) || 0,
+        dirty: false,
+        deleted: false
+      }));
+      (data.meta || []).forEach(m => {
+        if (m.key === 'todaysRate') state.todaysRate = Number(m.value) || 0;
+        if (m.key === 'categories') {
+          try { state.categories = JSON.parse(m.value); } catch (e) {}
+        }
+      });
+      state.lastSyncAt = new Date().toISOString();
+      saveState();
+      closeDrawer();
+      renderDashboard();
+      applyTodaysRateToForms();
+      showToast('☁ Restored Successfully!');
+    }
+  } catch (e) {
+    showToast('Restore failed — check Script URL');
+  }
+}
+
+/* DAILY 90-DAY LOCAL STORAGE PRUNING WITH CARRYOVER UPDATE */
+async function runDaily90DayMaintenance() {
+  const today = todayStr();
+  if (state.lastPruneDate === today) return;
+
+  const cutoff = daysAgoStr(90);
+  const oldTxs = state.transactions.filter(t => t.date < cutoff);
+  if (oldTxs.length === 0) {
+    state.lastPruneDate = today;
+    saveState();
+    return;
+  }
+
+  // Ensure all >90-day records are safely synced to Google Sheets before local removal
+  const hasUnsyncedOld = oldTxs.some(t => t.dirty);
+  if (hasUnsyncedOld) {
+    const ok = await syncNow(false);
+    if (!ok) return; // Wait until next online sync so zero data is ever lost
+  }
+
+  // Fold old transactions into Carryover Balance per Shop & Vendor
+  oldTxs.forEach(tx => {
+    if (tx.deleted) return;
+    const amt = Number(tx.amount) || 0;
+    if (tx.type === 'SALE' && tx.paymentMode === 'Credit') {
+      const s = state.shops.find(x => x.id === tx.partyId);
+      if (s) { s.carryoverBalance = (Number(s.carryoverBalance) || 0) + amt; s.dirty = true; }
+    } else if (tx.type === 'SHOP_PAYMENT') {
+      const s = state.shops.find(x => x.id === tx.partyId);
+      if (s) { s.carryoverBalance = (Number(s.carryoverBalance) || 0) - amt; s.dirty = true; }
+    } else if (tx.type === 'PURCHASE' && tx.paymentMode === 'Credit') {
+      const v = state.vendors.find(x => x.id === tx.partyId);
+      if (v) { v.carryoverBalance = (Number(v.carryoverBalance) || 0) + amt; v.dirty = true; }
+    } else if (tx.type === 'VENDOR_PAYMENT') {
+      const v = state.vendors.find(x => x.id === tx.partyId);
+      if (v) { v.carryoverBalance = (Number(v.carryoverBalance) || 0) - amt; v.dirty = true; }
+    }
+  });
+
+  state.transactions = state.transactions.filter(t => t.date >= cutoff);
+  state.lastPruneDate = today;
+  saveState();
+  syncNow(false);
+}
+
+/* HOURLY AUTO-SYNC SCHEDULER */
+function checkHourlyAutoSync() {
+  if (!navigator.onLine || !state.scriptUrl) return;
+  const last = state.lastSyncAt ? new Date(state.lastSyncAt).getTime() : 0;
+  const oneHourMs = 60 * 60 * 1000;
+  if (Date.now() - last >= oneHourMs) {
+    syncNow(false);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* =========================================================
+   INITIALIZATION
+   ========================================================= */
+window.addEventListener('online', () => { updateSyncBadge(); checkHourlyAutoSync(); });
+window.addEventListener('offline', updateSyncBadge);
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('lockScreen').classList.contains('hidden')) {
+    if (/^\d$/.test(e.key)) pressPin(e.key);
+    if (e.key === 'Backspace') backspacePin();
+  }
+});
+
+(function init() {
+  loadState();
+  const today = todayStr();
+  ['purDate', 'vpayDate', 'salDate', 'spayDate', 'stmtFromDate', 'stmtToDate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = today;
+  });
+
+  applyTodaysRateToForms();
+  renderDashboard();
+  updateSyncBadge();
+  updateBiometricUI();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  runDaily90DayMaintenance();
+  checkHourlyAutoSync();
+  setInterval(checkHourlyAutoSync, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
