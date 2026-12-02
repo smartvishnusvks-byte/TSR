@@ -1,7 +1,7 @@
 {
   "name": "TSR Egg Shop",
   "short_name": "TSR Egg Shop",
-  "description": "Offline-first Egg Wholesale & Distribution Ledger with Google Sheets Sync",
+  "description": "Offline-first Egg Wholesale & Distribution Ledger with Google Sheets Sync & NECC Rate Automation",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
