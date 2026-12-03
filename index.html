@@ -30,6 +30,7 @@
       --danger-bg: #FFF5F5;
       --warning: #F59F00;
       --warning-bg: #FFF9DB;
+      --amber-text: #D97706;
       --shadow-card: 0 8px 24px rgba(20, 33, 61, 0.05);
       --shadow-float: 0 12px 32px rgba(28, 126, 214, 0.16);
       --radius-xl: 24px;
@@ -467,7 +468,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .card-title {
       font-size: 16px;
@@ -542,8 +543,8 @@
       background: var(--surface);
     }
     .input-ctrl:disabled {
-      background: #EDF2F7;
-      color: #64748B;
+      background: #E9EFF6;
+      color: #8A99AD;
       cursor: not-allowed;
       opacity: 0.85;
     }
@@ -713,7 +714,7 @@
       cursor: pointer;
     }
     .btn-danger {
-      padding: 11px 16px;
+      padding: 11px 14px;
       border: none;
       border-radius: 14px;
       background: var(--danger-bg);
@@ -722,36 +723,119 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-warning-soft {
+      padding: 11px 14px;
+      border: 1.5px solid #FDE68A;
+      border-radius: 14px;
+      background: var(--warning-bg);
+      color: #B45309;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
-    /* TRANSACTION LIST ITEMS */
+    /* TODAY'S ACTIVITY 2-COLUMN SPLIT (BILL | PAID/RECV) */
+    .activity-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1.5px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .activity-cols-head {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .activity-cols-head span {
+      width: 78px;
+      text-align: right;
+    }
     .tx-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 0;
+      gap: 8px;
+      padding: 11px 0;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
     }
     .tx-item:last-child { border-bottom: none; }
-    .tx-left { display: flex; flex-direction: column; gap: 3px; }
-    .tx-party { font-size: 14px; font-weight: 700; }
-    .tx-meta { font-size: 11px; color: var(--text-muted); font-weight: 600; }
-    .tx-right { text-align: right; }
-    .tx-amt { font-size: 15px; font-weight: 800; }
-    .tx-amt.in { color: var(--success); }
-    .tx-amt.out { color: var(--danger); }
+    .tx-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .tx-party {
+      font-size: 13.5px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .tx-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .tx-right-cols {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tx-col-val {
+      width: 78px;
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tx-col-val.sale-bill { color: var(--primary); }
+    .tx-col-val.pur-bill { color: var(--amber-text); }
+    .tx-col-val.in { color: var(--success); }
+    .tx-col-val.out { color: var(--danger); }
+    .tx-col-val.muted { color: #CBD5E1; font-weight: 600; }
+
     .badge {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 8px;
-      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 9.5px;
       font-weight: 800;
       text-transform: uppercase;
+      vertical-align: middle;
     }
     .badge-sale { background: var(--success-bg); color: var(--success); }
     .badge-purchase { background: var(--primary-tint); color: var(--primary); }
     .badge-pay { background: var(--warning-bg); color: #B45309; }
     .badge-exp { background: var(--danger-bg); color: var(--danger); }
+    .badge-link { background: #F3F0FF; color: #5F3DC4; }
+
+    /* LINKED EDIT SECTION BOX */
+    .linked-section-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .linked-section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
 
     /* STATEMENTS TABLE & PINNED FOOTER */
     .statement-table-wrap {
@@ -931,7 +1015,7 @@
       background: var(--surface);
       border-radius: 26px;
       padding: 22px 20px;
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 20px 44px rgba(0,0,0,0.2);
       animation: slideUp 0.2s ease;
@@ -944,9 +1028,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .modal-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
     .close-btn {
       width: 32px;
       height: 32px;
@@ -973,7 +1057,8 @@
       z-index: 99999;
       transition: transform 0.25s ease;
       box-shadow: 0 10px 24px rgba(0,0,0,0.2);
-      white-space: nowrap;
+      max-width: 92vw;
+      text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -984,7 +1069,7 @@
       border-radius: 12px;
       font-size: 12px;
       font-weight: 600;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
   </style>
 </head>
@@ -1164,6 +1249,13 @@
           <h3 class="card-title">Today's Activity</h3>
           <span style="font-size:11px;color:var(--text-muted);font-weight:600;">Tap row to edit</span>
         </div>
+        <div id="dashActivityColHeader" class="activity-head" style="display:none;">
+          <span>Details</span>
+          <div class="activity-cols-head">
+            <span>Bill</span>
+            <span>Paid / Recv</span>
+          </div>
+        </div>
         <div id="dashRecentList"></div>
       </div>
     </section>
@@ -1235,7 +1327,7 @@
 
         <div class="form-group" id="purPaidNowGroup">
           <label class="form-label">Amount Paid Now (Editable)</label>
-          <input type="number" id="purPaidNow" class="input-ctrl" placeholder="Auto-fills on Cash/UPI/Bank" step="1" oninput="uiState.purPaidEditedManually = true" />
+          <input type="number" id="purPaidNow" class="input-ctrl" placeholder="Disabled in Credit mode" step="1" disabled oninput="uiState.purPaidEditedManually = true" />
         </div>
 
         <button type="button" class="btn-primary" onclick="savePurchase()">Save Purchase Entry</button>
@@ -1355,7 +1447,7 @@
 
         <div class="form-group">
           <label class="form-label">Amount Paid Now (Editable)</label>
-          <input type="number" id="salPaidNow" class="input-ctrl" placeholder="Auto-fills on Cash/UPI/Bank" step="1" oninput="uiState.salPaidEditedManually = true" />
+          <input type="number" id="salPaidNow" class="input-ctrl" placeholder="Disabled in Credit mode" step="1" disabled oninput="uiState.salPaidEditedManually = true" />
         </div>
 
         <button type="button" class="btn-primary" onclick="saveSale()">Save Sale Entry</button>
@@ -1522,7 +1614,7 @@
     <div class="pinned-grid" id="pinnedFooterContent"></div>
   </div>
 
-  <!-- FLOATING BOTTOM NAVIGATION BAR (WITH EXPENSE POPUP) -->
+  <!-- FLOATING BOTTOM NAVIGATION BAR (5 ITEMS INCLUDING EXPENSE POPUP) -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="switchPage('home')">
       <div class="nav-icon-circle">
@@ -1600,6 +1692,8 @@
       <button class="btn-primary" style="margin-top:0;padding:10px;font-size:12px;" onclick="saveScriptUrl()">Save URL</button>
       <button class="btn-secondary" style="padding:10px;font-size:12px;" onclick="syncNow(true)">Backup Now</button>
     </div>
+    <div id="syncErrorBanner" style="display:none;background:var(--danger-bg);color:var(--danger);font-size:11px;font-weight:700;padding:8px 10px;border-radius:10px;margin-bottom:9px;"></div>
+    <button class="drawer-item" onclick="verifyLocalVsCloud()"><span>🔍 Verify Local vs. Cloud Sync</span><span>✓</span></button>
     <button class="drawer-item" onclick="restoreFromCloud()"><span>☁ Restore from Cloud</span><span>↓</span></button>
 
     <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">SECURITY & LOCK</div>
@@ -1773,25 +1867,37 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT TRANSACTION -->
+  <!-- MODAL: EDIT TRANSACTION (UNIFIED FOR LINKED BILL + PAYMENT & STANDALONE) -->
   <div id="editTxModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="editTxTitle">Edit Entry</h3>
         <button class="close-btn" onclick="closeModal('editTxModal')">✕</button>
       </div>
-      <div class="warning-banner">
+      <div class="warning-banner" id="editTxWarningBanner">
         ⚠ Warning: Modifying or deleting this entry will recalculate party balances and update Google Sheets on the next sync.
       </div>
       <input type="hidden" id="editTxId" />
+      <input type="hidden" id="editTxLinkedPayId" />
       <div class="form-group">
         <label class="form-label">Date</label>
         <input type="date" id="editTxDate" class="input-ctrl" />
       </div>
       <div id="editTxDynamicFields"></div>
-      <div style="display:flex;gap:8px;margin-top:14px;">
+
+      <!-- BUTTONS FOR STANDALONE TRANSACTION -->
+      <div id="editTxSingleBtns" style="display:flex;gap:8px;margin-top:14px;">
         <button type="button" class="btn-danger" style="flex:1;" onclick="deleteTransaction()">🗑 Delete</button>
         <button type="button" class="btn-primary" style="flex:2;margin-top:0;" onclick="updateTransaction()">Save Changes</button>
+      </div>
+
+      <!-- BUTTONS FOR UNIFIED LINKED BILL + PAYMENT -->
+      <div id="editTxLinkedBtns" style="display:none;flex-direction:column;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-primary" style="margin-top:0;" onclick="updateTransaction()">Save Both Changes</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-warning-soft" style="flex:1;" onclick="deleteLinkedPaymentOnly()">🗑 Delete Only Payment</button>
+          <button type="button" class="btn-danger" style="flex:1;" onclick="deleteTransaction()">🗑 Delete Bill & Payment</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1852,6 +1958,7 @@ let state = {
   openingStockLocked: false,
   carryoverStockTrays: 0,
   lastSyncAt: '',
+  lastSyncError: '',
   lastPruneDate: '',
   categories: ['Fuel', 'Vehicle Maintenance', 'Labor / Salary', 'Tray / Packaging', 'Tea & Food', 'Rent & EB', 'Misc'],
   vendors: [],
@@ -1940,7 +2047,11 @@ function loadState() {
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    alert('Storage warning: Device browser storage is full. Please run Backup Now to Google Sheets.');
+  }
   updateSyncBadge();
 }
 
@@ -1948,7 +2059,7 @@ function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2600);
+  setTimeout(() => t.classList.remove('show'), 2800);
 }
 
 /* =========================================================
@@ -2233,7 +2344,6 @@ function getStockSummary(fromDate = null, toDate = null) {
   const closing = baseOpen + periodIn - periodOut;
   const effTo = toDate || todayStr();
 
-  // Always value Opening & Closing stock using Net Purchase Rate (Market Rate - Commission)
   let openRate = fromDate ? getLatestNetPurchaseRate(fromDate, true) : 0;
   if (!openRate && (Number(state.openingStockRate) || 0) > 0) {
     openRate = Number(state.openingStockRate);
@@ -2298,6 +2408,13 @@ function openDrawer() {
   document.getElementById('scriptUrlInput').value = state.scriptUrl || '';
   document.getElementById('neccZoneSelect').value = state.neccZone || 'Chennai (CC)';
   document.getElementById('drawerOpenStockVal').textContent = `${state.openingStockTrays || 0} Trays ${state.openingStockLocked ? '🔒' : '›'}`;
+  const errEl = document.getElementById('syncErrorBanner');
+  if (state.lastSyncError) {
+    errEl.style.display = 'block';
+    errEl.textContent = `⚠ Last Sync Error: ${state.lastSyncError}`;
+  } else {
+    errEl.style.display = 'none';
+  }
   document.getElementById('drawerBackdrop').classList.add('open');
   document.getElementById('sideDrawer').classList.add('open');
 }
@@ -2515,37 +2632,64 @@ function renderDashboard() {
   document.getElementById('dashTotalPayable').textContent = fmtINR(totalPay);
 
   const listEl = document.getElementById('dashRecentList');
+  const colHeadEl = document.getElementById('dashActivityColHeader');
   if (todayTxs.length === 0) {
+    colHeadEl.style.display = 'none';
     listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:18px 0;">No entries recorded today yet.</div>`;
     return;
   }
 
+  colHeadEl.style.display = 'flex';
   listEl.innerHTML = [...todayTxs].reverse().map(t => {
-    let badgeClass = 'badge-sale', badgeText = t.type, signClass = 'in', prefix = '+';
+    const amt = Number(t.amount) || 0;
+    let badgeClass = 'badge-sale', badgeText = t.type;
     let sub = `${t.paymentMode}`;
+    let billCell = `<div class="tx-col-val muted">—</div>`;
+    let paidCell = `<div class="tx-col-val muted">—</div>`;
+
     if (t.type === 'SALE') {
-      badgeClass = 'badge-sale'; badgeText = 'SALE';
+      badgeClass = 'badge-sale';
+      badgeText = 'SALE';
       sub = `${t.trays} trays @ ₹${t.rate} • ${t.paymentMode}`;
+      billCell = `<div class="tx-col-val sale-bill">${fmtINR(amt)}</div>`;
+      if (t.paymentMode !== 'Credit') {
+        paidCell = `<div class="tx-col-val in">+${fmtINR(amt)}</div>`;
+      }
     } else if (t.type === 'PURCHASE') {
-      badgeClass = 'badge-purchase'; badgeText = 'PURCHASE'; signClass = 'out'; prefix = '−';
+      badgeClass = 'badge-purchase';
+      badgeText = 'PURCHASE';
       const purRate = Number(t.rate) || ((Number(t.marketRate) || 0) - (Number(t.commission) || 0));
       sub = `${t.trays} trays @ Purchase Rate ₹${purRate} • ${t.paymentMode}`;
+      billCell = `<div class="tx-col-val pur-bill">${fmtINR(amt)}</div>`;
+      if (t.paymentMode !== 'Credit') {
+        paidCell = `<div class="tx-col-val out">−${fmtINR(amt)}</div>`;
+      }
     } else if (t.type === 'SHOP_PAYMENT') {
-      badgeClass = 'badge-pay'; badgeText = 'RECEIVED';
+      badgeClass = 'badge-pay';
+      badgeText = 'RECEIVED';
+      paidCell = `<div class="tx-col-val in">+${fmtINR(amt)}</div>`;
     } else if (t.type === 'VENDOR_PAYMENT') {
-      badgeClass = 'badge-pay'; badgeText = 'VENDOR PAY'; signClass = 'out'; prefix = '−';
+      badgeClass = 'badge-pay';
+      badgeText = 'VENDOR PAY';
+      paidCell = `<div class="tx-col-val out">−${fmtINR(amt)}</div>`;
     } else if (t.type === 'EXPENSE') {
-      badgeClass = 'badge-exp'; badgeText = 'EXPENSE'; signClass = 'out'; prefix = '−';
+      badgeClass = 'badge-exp';
+      badgeText = 'EXPENSE';
       sub = `${t.category} • ${t.paymentMode}${t.notes ? ' • ' + t.notes : ''}`;
+      paidCell = `<div class="tx-col-val out">−${fmtINR(amt)}</div>`;
     }
+
+    const linkBadge = t.linkId ? ` <span class="badge badge-link">🔗 Linked</span>` : '';
+
     return `
       <div class="tx-item" onclick="openEditTx('${t.id}')">
         <div class="tx-left">
-          <div class="tx-party">${escapeHtml(t.partyName || t.category)} <span class="badge ${badgeClass}">${badgeText}</span></div>
+          <div class="tx-party">${escapeHtml(t.partyName || t.category)} <span class="badge ${badgeClass}">${badgeText}</span>${linkBadge}</div>
           <div class="tx-meta">${escapeHtml(sub)}</div>
         </div>
-        <div class="tx-right">
-          <div class="tx-amt ${signClass}">${prefix}${fmtINR(t.amount)}</div>
+        <div class="tx-right-cols">
+          ${billCell}
+          ${paidCell}
         </div>
       </div>
     `;
@@ -2696,13 +2840,31 @@ function selectMode(prefix, mode) {
   pills.forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
 
   if (prefix === 'pur') {
+    const paidEl = document.getElementById('purPaidNow');
     uiState.purPaidEditedManually = false;
-    const total = calcPurchaseTotal();
-    document.getElementById('purPaidNow').value = (mode !== 'Credit' && total > 0) ? total : '';
+    if (mode === 'Credit') {
+      paidEl.value = '';
+      paidEl.disabled = true;
+      paidEl.placeholder = 'Disabled in Credit mode';
+    } else {
+      paidEl.disabled = false;
+      paidEl.placeholder = 'Enter amount paid';
+      const total = calcPurchaseTotal();
+      paidEl.value = total > 0 ? total : '';
+    }
   } else if (prefix === 'sal') {
+    const paidEl = document.getElementById('salPaidNow');
     uiState.salPaidEditedManually = false;
-    const net = calcSalesTotal();
-    document.getElementById('salPaidNow').value = (mode !== 'Credit' && net > 0) ? net : '';
+    if (mode === 'Credit') {
+      paidEl.value = '';
+      paidEl.disabled = true;
+      paidEl.placeholder = 'Disabled in Credit mode';
+    } else {
+      paidEl.disabled = false;
+      paidEl.placeholder = 'Enter amount received';
+      const net = calcSalesTotal();
+      paidEl.value = net > 0 ? net : '';
+    }
   }
 }
 
@@ -2715,8 +2877,9 @@ function calcPurchaseTotal() {
   document.getElementById('purFormulaPreview').textContent = `Purchase Rate ${fmtINR(purRate)}`;
   document.getElementById('purTotalDisplay').textContent = fmtINR(total);
 
-  if (uiState.purMode !== 'Credit' && !uiState.purPaidEditedManually) {
-    document.getElementById('purPaidNow').value = total > 0 ? total : '';
+  const paidEl = document.getElementById('purPaidNow');
+  if (uiState.purMode !== 'Credit' && !paidEl.disabled && !uiState.purPaidEditedManually) {
+    paidEl.value = total > 0 ? total : '';
   }
   return total;
 }
@@ -2727,8 +2890,6 @@ function resetPurchaseForm() {
   document.getElementById('purMarketRate').value = state.todaysRate > 0 ? state.todaysRate : '';
   document.getElementById('purCommission').value = '';
   document.getElementById('purTrays').value = '';
-  document.getElementById('purPaidNow').value = '';
-  uiState.purPaidEditedManually = false;
   selectMode('pur', 'Credit');
   calcPurchaseTotal();
 }
@@ -2739,8 +2900,9 @@ function savePurchase() {
   const marketRate = parseFloat(document.getElementById('purMarketRate').value) || 0;
   const commission = parseFloat(document.getElementById('purCommission').value) || 0;
   const trays = parseFloat(document.getElementById('purTrays').value) || 0;
-  const paidNow = parseFloat(document.getElementById('purPaidNow').value) || 0;
   const mode = uiState.purMode;
+  const rawPaid = document.getElementById('purPaidNow').value.trim();
+  const paidNow = mode === 'Credit' ? 0 : (parseFloat(rawPaid) || 0);
 
   if (!date) return showToast('Please select a date');
   if (!vendorId) return showToast('Please select a Vendor');
@@ -2749,13 +2911,21 @@ function savePurchase() {
 
   const total = calcPurchaseTotal();
   if (total <= 0) return showToast('Total bill must be greater than ₹0');
-  if (paidNow < 0 || paidNow > total) return showToast('Paid Now cannot exceed Total Bill');
+
+  if (mode !== 'Credit') {
+    if (rawPaid === '' || paidNow <= 0) {
+      return showToast('Enter amount paid for Cash/UPI/Bank, or switch mode to Credit');
+    }
+    if (paidNow > total) {
+      return showToast('Paid Now cannot exceed Total Bill');
+    }
+  }
 
   const vendor = state.vendors.find(v => v.id === vendorId);
   const nowIso = new Date().toISOString();
-  const isPartial = paidNow > 0 && paidNow < total;
+  const isPartial = mode !== 'Credit' && paidNow > 0 && paidNow < total;
   const linkId = isPartial ? genId('LNK') : '';
-  const effectivePurchaseMode = isPartial ? 'Credit' : (paidNow >= total && mode === 'Credit' ? 'Cash' : mode);
+  const effectivePurchaseMode = isPartial ? 'Credit' : mode;
 
   state.transactions.push({
     id: genId('PUR'),
@@ -2779,7 +2949,6 @@ function savePurchase() {
   });
 
   if (isPartial) {
-    const payMode = mode === 'Credit' ? 'Cash' : mode;
     state.transactions.push({
       id: genId('VPAY'),
       date,
@@ -2792,7 +2961,7 @@ function savePurchase() {
       rate: 0,
       roundOff: 0,
       amount: paidNow,
-      paymentMode: payMode,
+      paymentMode: mode,
       category: '',
       notes: 'Paid with purchase',
       linkId,
@@ -2871,8 +3040,9 @@ function calcSalesTotal() {
   document.getElementById('salFormulaPreview').textContent = `(${trays} Trays × ₹${rate}) − ₹${roundOff} Round Off`;
   document.getElementById('salTotalDisplay').textContent = fmtINR(net);
 
-  if (uiState.salMode !== 'Credit' && !uiState.salPaidEditedManually) {
-    document.getElementById('salPaidNow').value = net > 0 ? net : '';
+  const paidEl = document.getElementById('salPaidNow');
+  if (uiState.salMode !== 'Credit' && !paidEl.disabled && !uiState.salPaidEditedManually) {
+    paidEl.value = net > 0 ? net : '';
   }
   return net;
 }
@@ -2883,8 +3053,6 @@ function resetSalesForm() {
   document.getElementById('salTrays').value = '';
   document.getElementById('salRate').value = state.todaysRate > 0 ? state.todaysRate : '';
   document.getElementById('salRoundOff').value = '';
-  document.getElementById('salPaidNow').value = '';
-  uiState.salPaidEditedManually = false;
   selectMode('sal', 'Credit');
   calcSalesTotal();
 }
@@ -2895,8 +3063,9 @@ function saveSale() {
   const trays = parseFloat(document.getElementById('salTrays').value) || 0;
   const rate = parseFloat(document.getElementById('salRate').value) || 0;
   const roundOff = parseFloat(document.getElementById('salRoundOff').value) || 0;
-  const paidNow = parseFloat(document.getElementById('salPaidNow').value) || 0;
   const mode = uiState.salMode;
+  const rawPaid = document.getElementById('salPaidNow').value.trim();
+  const paidNow = mode === 'Credit' ? 0 : (parseFloat(rawPaid) || 0);
 
   if (!date) return showToast('Please select a date');
   if (!shopId) return showToast('Please select a Shop');
@@ -2905,13 +3074,21 @@ function saveSale() {
 
   const net = calcSalesTotal();
   if (net <= 0) return showToast('Net bill must be greater than ₹0');
-  if (paidNow < 0 || paidNow > net) return showToast('Paid Now cannot exceed Net Bill');
+
+  if (mode !== 'Credit') {
+    if (rawPaid === '' || paidNow <= 0) {
+      return showToast('Enter amount received for Cash/UPI/Bank, or switch mode to Credit');
+    }
+    if (paidNow > net) {
+      return showToast('Paid Now cannot exceed Net Bill');
+    }
+  }
 
   const shop = state.shops.find(s => s.id === shopId);
   const nowIso = new Date().toISOString();
-  const isPartial = paidNow > 0 && paidNow < net;
+  const isPartial = mode !== 'Credit' && paidNow > 0 && paidNow < net;
   const linkId = isPartial ? genId('LNK') : '';
-  const effectiveSaleMode = isPartial ? 'Credit' : (paidNow >= net && mode === 'Credit' ? 'Cash' : mode);
+  const effectiveSaleMode = isPartial ? 'Credit' : mode;
 
   state.transactions.push({
     id: genId('SAL'),
@@ -2935,7 +3112,6 @@ function saveSale() {
   });
 
   if (isPartial) {
-    const payMode = mode === 'Credit' ? 'Cash' : mode;
     state.transactions.push({
       id: genId('SPAY'),
       date,
@@ -2948,7 +3124,7 @@ function saveSale() {
       rate: 0,
       roundOff: 0,
       amount: paidNow,
-      paymentMode: payMode,
+      paymentMode: mode,
       category: '',
       notes: 'Paid with sale',
       linkId,
@@ -3010,7 +3186,7 @@ function saveShopPayment() {
 }
 
 /* =========================================================
-   POPUPS: EXPENSE, VENDOR, SHOP, EDIT TRANSACTION
+   POPUPS: EXPENSE, VENDOR, SHOP, UNIFIED LINKED & STANDALONE EDIT
    ========================================================= */
 function openExpenseModal(tx = null) {
   const sel = document.getElementById('expCategory');
@@ -3113,7 +3289,7 @@ function saveExpense() {
 function deleteExpense() {
   const editId = document.getElementById('expEditId').value;
   if (!editId) return;
-  if (!confirm('Delete this expense entry? It will also be removed from Google Sheets on next sync.')) return;
+  if (!confirm('Delete this expense entry?')) return;
   const idx = state.transactions.findIndex(t => t.id === editId);
   if (idx >= 0) {
     state.transactions[idx].deleted = true;
@@ -3127,7 +3303,7 @@ function deleteExpense() {
   showToast('Expense Deleted');
 }
 
-/* ADD / EDIT VENDOR (OPENING BALANCE LOCKED ON EDIT) */
+/* ADD / EDIT VENDOR */
 function selectVendorOpenType(type) {
   if (!uiState.vendorOpenUnlocked) return;
   uiState.vendorOpenType = type;
@@ -3233,7 +3409,7 @@ function saveVendor() {
   }
 }
 
-/* ADD / EDIT SHOP (OPENING BALANCE LOCKED ON EDIT) */
+/* ADD / EDIT SHOP */
 function openShopModal(shop = null) {
   const obInput = document.getElementById('shopOpenBalInput');
   const unlockBtn = document.getElementById('unlockShopOpenBtn');
@@ -3402,13 +3578,13 @@ function removeCategory(idx) {
   openManageModal('categories');
 }
 
-/* EDIT / DELETE TRANSACTION (LOCK CREDIT MODE; ALLOW CASH/UPI/BANK SWITCH) */
-function renderEditPaymentModeField(currentMode) {
+/* UNIFIED LINKED BILL + PAYMENT & STANDALONE EDIT / DELETE */
+function renderEditPaymentModeField(currentMode, selectId = 'etxMode') {
   if (currentMode === 'Credit') {
     return `
-      <div class="form-group">
+      <div class="form-group" style="margin-bottom:0;">
         <label class="form-label">Payment Mode (Locked)</label>
-        <select id="etxMode" class="input-ctrl" disabled>
+        <select id="${selectId}" class="input-ctrl" disabled>
           <option value="Credit" selected>Credit (Locked)</option>
         </select>
         <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Credit entries cannot be switched directly. Record a payment or delete & re-enter.</div>
@@ -3416,15 +3592,35 @@ function renderEditPaymentModeField(currentMode) {
     `;
   }
   return `
-    <div class="form-group">
+    <div class="form-group" style="margin-bottom:0;">
       <label class="form-label">Payment Mode</label>
-      <select id="etxMode" class="input-ctrl">
+      <select id="${selectId}" class="input-ctrl">
         <option value="Cash" ${currentMode==='Cash'?'selected':''}>Cash</option>
         <option value="UPI" ${currentMode==='UPI'?'selected':''}>UPI</option>
         <option value="Bank Transfer" ${currentMode==='Bank Transfer'?'selected':''}>Bank Transfer</option>
       </select>
     </div>
   `;
+}
+
+function previewLinkedEditBillTotal(billType) {
+  const el = document.getElementById('etxLiveBillTotal');
+  if (!el) return 0;
+  if (billType === 'PURCHASE') {
+    const mr = parseFloat(document.getElementById('etxMarketRate').value) || 0;
+    const cm = parseFloat(document.getElementById('etxComm').value) || 0;
+    const tr = parseFloat(document.getElementById('etxTrays').value) || 0;
+    const tot = Math.round(Math.max(0, mr - cm) * tr * 100) / 100;
+    el.textContent = fmtINR(tot);
+    return tot;
+  } else {
+    const tr = parseFloat(document.getElementById('etxTrays').value) || 0;
+    const rt = parseFloat(document.getElementById('etxRate').value) || 0;
+    const ro = parseFloat(document.getElementById('etxRoundOff').value) || 0;
+    const tot = Math.max(0, Math.round(((tr * rt) - ro) * 100) / 100);
+    el.textContent = fmtINR(tot);
+    return tot;
+  }
 }
 
 function openEditTx(id) {
@@ -3435,11 +3631,87 @@ function openEditTx(id) {
     return;
   }
 
-  document.getElementById('editTxId').value = tx.id;
-  document.getElementById('editTxDate').value = tx.date;
-  document.getElementById('editTxTitle').textContent = `Edit ${tx.type.replace('_', ' ')} — ${tx.partyName}`;
+  // Check if this entry has an active linked counterpart (Bill <-> Partial Payment)
+  const partner = tx.linkId
+    ? state.transactions.find(t => !t.deleted && t.linkId === tx.linkId && t.id !== tx.id)
+    : null;
 
   const dyn = document.getElementById('editTxDynamicFields');
+
+  if (partner) {
+    const billTx = (tx.type === 'SALE' || tx.type === 'PURCHASE') ? tx : partner;
+    const payTx = (tx.type === 'SHOP_PAYMENT' || tx.type === 'VENDOR_PAYMENT') ? tx : partner;
+    const isSale = billTx.type === 'SALE';
+
+    document.getElementById('editTxId').value = billTx.id;
+    document.getElementById('editTxLinkedPayId').value = payTx.id;
+    document.getElementById('editTxDate').value = billTx.date;
+    document.getElementById('editTxTitle').textContent = isSale
+      ? `Linked Sale & Receipt — ${billTx.partyName}`
+      : `Linked Purchase & Payment — ${billTx.partyName}`;
+    document.getElementById('editTxWarningBanner').textContent =
+      `🔗 This ${isSale ? 'Sale' : 'Purchase'} bill is linked to a partial ${isSale ? 'receipt' : 'payment'}. You can edit both together, delete only the payment, or delete both.`;
+
+    if (billTx.type === 'PURCHASE') {
+      dyn.innerHTML = `
+        <div class="linked-section-card">
+          <div class="linked-section-title">
+            <span>1. Purchase Bill (Credit)</span>
+            <span id="etxLiveBillTotal">${fmtINR(billTx.amount)}</span>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label class="form-label">Market Rate</label><input type="number" id="etxMarketRate" class="input-ctrl" value="${billTx.marketRate}" step="0.5" oninput="previewLinkedEditBillTotal('PURCHASE')"/></div>
+            <div class="form-group"><label class="form-label">Commission</label><input type="number" id="etxComm" class="input-ctrl" value="${billTx.commission}" step="0.5" oninput="previewLinkedEditBillTotal('PURCHASE')"/></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;"><label class="form-label">Trays</label><input type="number" id="etxTrays" class="input-ctrl" value="${billTx.trays}" oninput="previewLinkedEditBillTotal('PURCHASE')"/></div>
+        </div>
+        <div class="linked-section-card">
+          <div class="linked-section-title"><span>2. Linked Partial Payment</span></div>
+          <div class="form-group">
+            <label class="form-label">Amount Paid Now (₹)</label>
+            <input type="number" id="etxLinkedPaidAmt" class="input-ctrl" value="${payTx.amount}" step="1"/>
+          </div>
+          ${renderEditPaymentModeField(payTx.paymentMode, 'etxLinkedPayMode')}
+        </div>
+      `;
+    } else {
+      dyn.innerHTML = `
+        <div class="linked-section-card">
+          <div class="linked-section-title">
+            <span>1. Sales Bill (Credit)</span>
+            <span id="etxLiveBillTotal">${fmtINR(billTx.amount)}</span>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label class="form-label">Trays</label><input type="number" id="etxTrays" class="input-ctrl" value="${billTx.trays}" oninput="previewLinkedEditBillTotal('SALE')"/></div>
+            <div class="form-group"><label class="form-label">Rate</label><input type="number" id="etxRate" class="input-ctrl" value="${billTx.rate}" step="0.5" oninput="previewLinkedEditBillTotal('SALE')"/></div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;"><label class="form-label">Round Off (Subtracted)</label><input type="number" id="etxRoundOff" class="input-ctrl" value="${billTx.roundOff || 0}" oninput="previewLinkedEditBillTotal('SALE')"/></div>
+        </div>
+        <div class="linked-section-card">
+          <div class="linked-section-title"><span>2. Linked Partial Receipt</span></div>
+          <div class="form-group">
+            <label class="form-label">Amount Received Now (₹)</label>
+            <input type="number" id="etxLinkedPaidAmt" class="input-ctrl" value="${payTx.amount}" step="1"/>
+          </div>
+          ${renderEditPaymentModeField(payTx.paymentMode, 'etxLinkedPayMode')}
+        </div>
+      `;
+    }
+
+    document.getElementById('editTxSingleBtns').style.display = 'none';
+    document.getElementById('editTxLinkedBtns').style.display = 'flex';
+    openModal('editTxModal');
+    return;
+  }
+
+  // Standalone (non-linked) transaction edit
+  document.getElementById('editTxId').value = tx.id;
+  document.getElementById('editTxLinkedPayId').value = '';
+  document.getElementById('editTxDate').value = tx.date;
+  document.getElementById('editTxTitle').textContent = `Edit ${tx.type.replace('_', ' ')} — ${tx.partyName}`;
+  document.getElementById('editTxWarningBanner').textContent =
+    '⚠ Warning: Modifying or deleting this entry will recalculate party balances and update Google Sheets on the next sync.';
+
   if (tx.type === 'PURCHASE') {
     dyn.innerHTML = `
       <div class="row-2">
@@ -3462,19 +3734,93 @@ function openEditTx(id) {
     dyn.innerHTML = `
       <div class="form-group"><label class="form-label">Amount (₹)</label><input type="number" id="etxAmount" class="input-ctrl" value="${tx.amount}"/></div>
       ${renderEditPaymentModeField(tx.paymentMode)}
-      <div class="form-group"><label class="form-label">Notes</label><input type="text" id="etxNotes" class="input-ctrl" value="${escapeHtml(tx.notes || '')}"/></div>
+      <div class="form-group" style="margin-top:12px;"><label class="form-label">Notes</label><input type="text" id="etxNotes" class="input-ctrl" value="${escapeHtml(tx.notes || '')}"/></div>
     `;
   }
+
+  document.getElementById('editTxSingleBtns').style.display = 'flex';
+  document.getElementById('editTxLinkedBtns').style.display = 'none';
   openModal('editTxModal');
 }
 
 function updateTransaction() {
   const id = document.getElementById('editTxId').value;
+  const linkedPayId = document.getElementById('editTxLinkedPayId').value;
   const tx = state.transactions.find(t => t.id === id);
   if (!tx) return;
   const date = document.getElementById('editTxDate').value;
   if (!date) return showToast('Date is required');
 
+  const nowIso = new Date().toISOString();
+
+  // Unified Linked Bill + Payment Update
+  if (linkedPayId) {
+    const payTx = state.transactions.find(t => t.id === linkedPayId);
+    if (!payTx) return;
+
+    let newBillAmt = 0;
+    if (tx.type === 'PURCHASE') {
+      const mr = parseFloat(document.getElementById('etxMarketRate').value) || 0;
+      const cm = parseFloat(document.getElementById('etxComm').value) || 0;
+      const tr = parseFloat(document.getElementById('etxTrays').value) || 0;
+      if (mr <= 0 || tr <= 0) return showToast('Invalid rate or trays');
+      newBillAmt = Math.round((mr - cm) * tr * 100) / 100;
+      if (newBillAmt <= 0) return showToast('Bill total must be > 0');
+
+      const newPaidAmt = parseFloat(document.getElementById('etxLinkedPaidAmt').value) || 0;
+      if (newPaidAmt <= 0) return showToast('Use "Delete Only Payment" if paid amount is ₹0');
+      if (newPaidAmt > newBillAmt) return showToast('Linked payment cannot exceed updated bill total');
+
+      tx.date = date;
+      tx.marketRate = mr;
+      tx.commission = cm;
+      tx.rate = mr - cm;
+      tx.trays = tr;
+      tx.amount = newBillAmt;
+      tx.dirty = true;
+      tx.updatedAt = nowIso;
+
+      payTx.date = date;
+      payTx.amount = newPaidAmt;
+      payTx.paymentMode = document.getElementById('etxLinkedPayMode').value;
+      payTx.dirty = true;
+      payTx.updatedAt = nowIso;
+    } else if (tx.type === 'SALE') {
+      const tr = parseFloat(document.getElementById('etxTrays').value) || 0;
+      const rt = parseFloat(document.getElementById('etxRate').value) || 0;
+      const ro = parseFloat(document.getElementById('etxRoundOff').value) || 0;
+      if (tr <= 0 || rt <= 0) return showToast('Invalid trays or rate');
+      newBillAmt = Math.max(0, Math.round(((tr * rt) - ro) * 100) / 100);
+      if (newBillAmt <= 0) return showToast('Bill total must be > 0');
+
+      const newPaidAmt = parseFloat(document.getElementById('etxLinkedPaidAmt').value) || 0;
+      if (newPaidAmt <= 0) return showToast('Use "Delete Only Payment" if received amount is ₹0');
+      if (newPaidAmt > newBillAmt) return showToast('Linked receipt cannot exceed updated bill total');
+
+      tx.date = date;
+      tx.trays = tr;
+      tx.rate = rt;
+      tx.roundOff = ro;
+      tx.amount = newBillAmt;
+      tx.dirty = true;
+      tx.updatedAt = nowIso;
+
+      payTx.date = date;
+      payTx.amount = newPaidAmt;
+      payTx.paymentMode = document.getElementById('etxLinkedPayMode').value;
+      payTx.dirty = true;
+      payTx.updatedAt = nowIso;
+    }
+
+    saveState();
+    closeModal('editTxModal');
+    renderDashboard();
+    if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
+    showToast('Linked Bill & Payment Updated!');
+    return;
+  }
+
+  // Standalone Update
   tx.date = date;
   if (tx.paymentMode !== 'Credit') {
     const newMode = document.getElementById('etxMode').value;
@@ -3510,7 +3856,7 @@ function updateTransaction() {
   }
 
   tx.dirty = true;
-  tx.updatedAt = new Date().toISOString();
+  tx.updatedAt = nowIso;
   saveState();
   closeModal('editTxModal');
   renderDashboard();
@@ -3518,13 +3864,44 @@ function updateTransaction() {
   showToast('Entry Updated!');
 }
 
+function deleteLinkedPaymentOnly() {
+  const billId = document.getElementById('editTxId').value;
+  const linkedPayId = document.getElementById('editTxLinkedPayId').value;
+  const billTx = state.transactions.find(t => t.id === billId);
+  const payTx = state.transactions.find(t => t.id === linkedPayId);
+  if (!billTx || !payTx) return;
+
+  if (!confirm(`Delete ONLY the linked payment of ${fmtINR(payTx.amount)}?\n\nThe ${billTx.type.toLowerCase()} bill of ${fmtINR(billTx.amount)} will remain intact as full Credit.`)) {
+    return;
+  }
+
+  const nowIso = new Date().toISOString();
+  payTx.deleted = true;
+  payTx.dirty = true;
+  payTx.updatedAt = nowIso;
+
+  billTx.linkId = '';
+  billTx.dirty = true;
+  billTx.updatedAt = nowIso;
+
+  saveState();
+  closeModal('editTxModal');
+  renderDashboard();
+  if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
+  showToast('Linked Payment Deleted — Bill kept on Credit');
+}
+
 function deleteTransaction() {
   const id = document.getElementById('editTxId').value;
+  const linkedPayId = document.getElementById('editTxLinkedPayId').value;
   const tx = state.transactions.find(t => t.id === id);
   if (!tx) return;
-  const msg = tx.linkId
-    ? 'This entry has a linked partial payment. Delete both linked entries?'
-    : 'Are you sure you want to delete this entry?';
+
+  const payTx = linkedPayId ? state.transactions.find(t => t.id === linkedPayId) : null;
+  const msg = payTx
+    ? `Delete BOTH the ${tx.type.toLowerCase()} bill (${fmtINR(tx.amount)}) AND its linked payment (${fmtINR(payTx.amount)})?`
+    : `Are you sure you want to delete this ${tx.type.replace('_', ' ').toLowerCase()} entry of ${fmtINR(tx.amount)}?`;
+
   if (!confirm(msg)) return;
 
   const nowIso = new Date().toISOString();
@@ -3546,7 +3923,7 @@ function deleteTransaction() {
   closeModal('editTxModal');
   renderDashboard();
   if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
-  showToast('Entry Deleted');
+  showToast(payTx ? 'Bill & Linked Payment Deleted' : 'Entry Deleted');
 }
 
 /* =========================================================
@@ -3699,7 +4076,6 @@ async function renderStatement() {
     const pdfRows = [];
     let bodyHtml = '';
 
-    // Opening Balance sits as the 1st row right after the table header for single Shop
     if (isSingleShop) {
       const openDmy = fmtDateDMY(fromDate);
       pdfRows.push([openDmy, 'Opening Balance', '-', '-', '-', fmtINR(openBal)]);
@@ -3813,7 +4189,6 @@ async function renderStatement() {
     const pdfRows = [];
     let bodyHtml = '';
 
-    // Opening Balance sits as the 1st row right after the table header for single Vendor
     if (isSingleVendor) {
       const openDmy = fmtDateDMY(fromDate);
       pdfRows.push([openDmy, 'Opening Balance', '-', '-', '-', fmtINR(openBal)]);
@@ -3982,7 +4357,6 @@ async function renderStatement() {
       }).join('');
 
     const stk = getStockSummary(fromDate, toDate);
-    // Trading Profit factoring Opening Stock Value & Closing Stock Value (at Net Purchase Rate)
     const grossTradingProfit = (sales + stk.closeValue) - (stk.openValue + purchases);
     const netProfit = Math.round((grossTradingProfit - expenses) * 100) / 100;
 
@@ -4099,7 +4473,7 @@ async function exportStatementPDF(mode) {
 }
 
 /* =========================================================
-   CLOUD SYNC (HOURLY AUTO-BACKUP, BACKUP NOW, RESTORE & 90-DAY PRUNE)
+   CLOUD SYNC, VERIFY DISCREPANCY & 90-DAY PRUNE
    ========================================================= */
 function updateSyncBadge() {
   const dirtyCount =
@@ -4124,6 +4498,7 @@ function updateSyncBadge() {
 function saveScriptUrl() {
   const url = document.getElementById('scriptUrlInput').value.trim();
   state.scriptUrl = url;
+  state.lastSyncError = '';
   saveState();
   showToast('Google Apps Script URL Saved!');
   if (url) refreshNeccRate(false);
@@ -4196,17 +4571,73 @@ async function syncNow(manual = false) {
       dirtyShops.forEach(s => s.dirty = false);
       if (data.meta) applyMetaFromServer(data.meta);
       state.lastSyncAt = new Date().toISOString();
+      state.lastSyncError = '';
       saveState();
       renderDashboard();
       if (manual) showToast('☁ Backup Complete!');
       return true;
     } else {
-      if (manual) showToast('Sync error: ' + (data.message || 'Check Script URL'));
+      state.lastSyncError = data.message || 'Check Apps Script URL';
+      saveState();
+      if (manual) showToast('Sync error: ' + state.lastSyncError);
       return false;
     }
   } catch (e) {
+    state.lastSyncError = 'Network or Script URL unreachable';
+    saveState();
     if (manual) showToast('Backup failed — check internet or Script URL');
     return false;
+  }
+}
+
+async function verifyLocalVsCloud() {
+  if (!state.scriptUrl) return showToast('Set Google Apps Script URL first');
+  if (!navigator.onLine) return showToast('Internet required to verify sync');
+
+  const dirtyCount =
+    state.transactions.filter(t => t.dirty).length +
+    state.vendors.filter(v => v.dirty).length +
+    state.shops.filter(s => s.dirty).length;
+
+  if (dirtyCount > 0) {
+    await syncNow(false);
+  }
+
+  showToast('Checking Local vs. Google Sheets...');
+  try {
+    const cutoff = daysAgoStr(90);
+    const res = await fetch(state.scriptUrl, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'verifySync', cutoffDate: cutoff })
+    });
+    const data = await res.json();
+    if (data.status !== 'ok') {
+      return showToast('Verify failed: ' + (data.message || 'Update Code.gs to v5'));
+    }
+    const localActive = state.transactions.filter(t => !t.deleted && t.date >= cutoff);
+    const cloudIds = new Set(data.cloudTxIds || []);
+    const missingInCloud = localActive.filter(t => !cloudIds.has(t.id));
+
+    if (missingInCloud.length === 0 && localActive.length === data.cloudTxCount) {
+      alert(`✅ Sync Verified!\n\nLocal Active Entries (90d): ${localActive.length}\nGoogle Sheet Entries (90d): ${data.cloudTxCount}\n\nZero discrepancies found.`);
+    } else {
+      const pushNow = confirm(
+        `⚠ Sync Discrepancy Detected:\n\n` +
+        `• Local Active Entries (90d): ${localActive.length}\n` +
+        `• Google Sheet Entries (90d): ${data.cloudTxCount}\n` +
+        `• Missing in Google Sheet: ${missingInCloud.length}\n\n` +
+        `Would you like to force-push all local records to Google Sheets now?`
+      );
+      if (pushNow) {
+        state.transactions.forEach(t => t.dirty = true);
+        state.vendors.forEach(v => v.dirty = true);
+        state.shops.forEach(s => s.dirty = true);
+        saveState();
+        await syncNow(true);
+      }
+    }
+  } catch (e) {
+    showToast('Verification failed — check internet or Script URL');
   }
 }
 
@@ -4276,6 +4707,7 @@ async function restoreFromCloud() {
           : `Updated from NECC on ${fmtDateHyphen(neccDate)}`;
       }
       state.lastSyncAt = new Date().toISOString();
+      state.lastSyncError = '';
       saveState();
       closeDrawer();
       renderDashboard();
@@ -4389,6 +4821,8 @@ document.addEventListener('keydown', (e) => {
     if (el) el.value = today;
   });
 
+  selectMode('pur', 'Credit');
+  selectMode('sal', 'Credit');
   applyTodaysRateToForms();
   renderDashboard();
   updateSyncBadge();
