@@ -1057,6 +1057,204 @@
       font-weight: 600;
       margin-bottom: 12px;
     }
+
+    .sync-dot.syncing {
+      background: var(--primary);
+      animation: tsrPulse 1s infinite ease-in-out;
+    }
+    @keyframes tsrPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.82); }
+    }
+
+    /* ANIMATED INLINE LOADING SPINNER */
+    .inline-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2.4px solid rgba(28, 126, 214, 0.22);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      display: inline-block;
+      animation: tsrSpin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes tsrSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* HYBRID AI COMMAND BAR */
+    .ai-command-wrap {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
+      border: 1.5px solid #D8E8FA;
+    }
+    .ai-command-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      padding: 7px 6px;
+      outline: none;
+      min-width: 0;
+    }
+    .ai-input::placeholder { color: #8A99AD; font-weight: 500; }
+    .ai-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ai-icon-btn.send {
+      background: var(--primary-grad);
+      color: #FFFFFF;
+      font-size: 15px;
+    }
+    .ai-icon-btn:active { transform: scale(0.94); }
+    .ai-result-card {
+      display: none;
+      margin-top: 9px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: #F4F9FF;
+      border: 1px solid #CBE3FC;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .ai-result-card.show { display: block; }
+    .ai-result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+    .ai-source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .ai-source-pill.local { background: var(--success-bg); color: var(--success); }
+    .ai-source-pill.cloud { background: #EDE9FE; color: #5B21B6; }
+    .ai-result-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .ai-action-chip {
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* PHOTO BULK UPLOAD STAGING MODAL */
+    .bulk-photo-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .bulk-photo-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .bulk-photo-full {
+      display: none;
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      background: #0F172A;
+    }
+    .bulk-photo-full.open { display: block; }
+    .bulk-row-card {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 11px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+    .bulk-row-card.needs-check {
+      border-color: #F59F00;
+      background: #FFFDF2;
+    }
+    .bulk-row-card.excluded {
+      opacity: 0.5;
+      background: var(--surface-soft);
+    }
+    .bulk-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .bulk-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .bulk-mini-input {
+      width: 100%;
+      padding: 8px 9px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-soft);
+      outline: none;
+    }
+    .bulk-mini-input:focus { border-color: var(--primary); background: #FFFFFF; }
+    .bulk-mini-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
   </style>
 </head>
 <body>
@@ -1149,8 +1347,27 @@
         </div>
       </div>
 
+      <!-- HYBRID AI COMMAND BAR (LOCAL INSTANT + GEMINI FALLBACK + PHOTO SCAN) -->
+      <div class="ai-command-wrap">
+        <div class="ai-command-row">
+          <input type="text" id="aiCommandInput" class="ai-input" placeholder="Ask or command... e.g. 'Shop1 due', 'Sell 10 trays Shop1'" onkeydown="if(event.key==='Enter'){event.preventDefault();runHybridCommand();}" />
+          <button type="button" class="ai-icon-btn" title="Scan Sales Sheet Photo" onclick="openBulkPhotoPicker()">📷</button>
+          <button type="button" class="ai-icon-btn send" title="Run Command / Ask AI" onclick="runHybridCommand()">✨</button>
+        </div>
+        <input type="file" id="bulkPhotoInput" accept="image/*" style="display:none;" onchange="handleBulkPhotoSelected(this)" />
+        <div id="aiResultCard" class="ai-result-card">
+          <div class="ai-result-head">
+            <span id="aiSourcePill" class="ai-source-pill local">⚡ Local</span>
+            <button type="button" style="border:none;background:none;color:var(--text-muted);font-weight:800;cursor:pointer;padding:0 4px;" onclick="closeAiResultCard()">✕</button>
+          </div>
+          <div id="aiResultBody"></div>
+          <div id="aiResultActions" class="ai-result-actions"></div>
+        </div>
+      </div>
+
       <!-- ALL UNIFORM WHITE QUICK ACTION PILLS -->
       <div class="quick-pills">
+        <button class="chip-btn primary" onclick="openBulkPhotoPicker()">📷 Scan Sales Sheet</button>
         <button class="chip-btn" onclick="openExpenseModal()">+ Add Expense</button>
         <button class="chip-btn" onclick="switchPage('sales')">+ New Sale</button>
         <button class="chip-btn" onclick="switchPage('purchase')">+ New Purchase</button>
@@ -1438,6 +1655,7 @@
 
         <button type="button" class="btn-primary" onclick="saveSale(false)">Save Sale Entry</button>
         <button type="button" class="btn-outline-blue" onclick="saveSale(true)">🧾 Save & Share Invoice PDF</button>
+        <button type="button" class="btn-secondary" style="width:100%;margin-top:9px;" onclick="openBulkPhotoPicker()">📷 Bulk Scan Sales Sheet Photo</button>
       </div>
 
       <!-- SHOP PAYMENT FORM -->
@@ -1526,8 +1744,9 @@
           <button class="btn-secondary" style="flex:1;" onclick="exportStatementPDF('download')">📄 Download PDF</button>
           <button class="btn-primary" style="flex:1;margin-top:0;" onclick="exportStatementPDF('whatsapp')">📲 Share PDF</button>
         </div>
-        <div id="cloudNotice" style="display:none;margin-top:10px;font-size:11px;font-weight:700;color:var(--primary);background:var(--primary-tint);padding:8px 12px;border-radius:10px;">
-          ☁ Date is older than 90 days — fetching historical records from Google Sheets...
+        <div id="cloudNotice" style="display:none;align-items:center;gap:8px;margin-top:10px;font-size:12px;font-weight:700;color:var(--primary);background:var(--primary-tint);padding:9px 12px;border-radius:10px;">
+          <span class="inline-spinner"></span>
+          <span id="cloudNoticeText">Fetching historic data...</span>
         </div>
       </div>
 
@@ -1904,15 +2123,18 @@
     </div>
   </div>
 
-  <!-- MODAL: EDIT TRANSACTION (WITH LIVE TOTAL PREVIEW & INVOICE SHARE ON SALES) -->
-  <div id="editTxModal" class="modal-backdrop">
+  <!-- MODAL: EDIT TRANSACTION (PDF BUTTON AT TOP + TAP OUTSIDE TO DISCARD & CLOSE) -->
+  <div id="editTxModal" class="modal-backdrop" onclick="if(event.target===this) discardAndCloseEditModal()">
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="editTxTitle">Edit Entry</h3>
-        <button class="close-btn" onclick="closeModal('editTxModal')">✕</button>
+        <button class="close-btn" onclick="discardAndCloseEditModal()">✕</button>
       </div>
+      <button type="button" id="editTxInvoiceBtn" class="btn-outline-blue" style="display:none;margin-top:0;margin-bottom:12px;" onclick="shareEditedSaleInvoice()">
+        🧾 Share Invoice PDF
+      </button>
       <div class="warning-banner">
-        ⚠ Warning: Modifying or deleting this entry will recalculate party balances and update Google Sheets on the next sync.
+        ⚠ Warning: Modifying or deleting this entry will recalculate party balances and sync automatically to Google Sheets.
       </div>
       <input type="hidden" id="editTxId" />
       <div class="form-group">
@@ -1921,13 +2143,64 @@
       </div>
       <div id="editTxDynamicFields"></div>
 
-      <button type="button" id="editTxInvoiceBtn" class="btn-outline-blue" style="display:none;margin-top:12px;" onclick="shareEditedSaleInvoice()">
-        🧾 Share Invoice PDF
-      </button>
-
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button type="button" class="btn-danger" style="flex:1;" onclick="deleteTransaction()">🗑 Delete</button>
         <button type="button" class="btn-primary" style="flex:2;margin-top:0;" onclick="updateTransaction()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHOTO BULK-UPLOAD REVIEW & ERROR-CORRECTION STAGING -->
+  <div id="bulkReviewModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <h3>📷 Review Scanned Sales</h3>
+        <button class="close-btn" onclick="closeBulkReviewModal()">✕</button>
+      </div>
+
+      <div id="bulkScanLoading" style="display:none;text-align:center;padding:28px 12px;">
+        <div style="display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--primary);">
+          <span class="inline-spinner" style="width:20px;height:20px;border-width:3px;"></span>
+          <span id="bulkScanLoadingText">Scanning sales sheet with Gemini Vision...</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:8px;">Compressing & extracting shop names, trays, rates, and payments.</div>
+      </div>
+
+      <div id="bulkReviewContent" style="display:none;">
+        <div class="bulk-photo-bar">
+          <img id="bulkPhotoThumb" class="bulk-photo-thumb" alt="Scanned sheet" onclick="toggleBulkPhotoZoom()" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:800;" id="bulkReviewSummary">0 rows extracted</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Tap photo thumbnail to zoom & verify handwritten entries.</div>
+          </div>
+          <button type="button" class="btn-secondary" style="padding:7px 10px;font-size:11.5px;" onclick="openBulkPhotoPicker()">Retake</button>
+        </div>
+        <img id="bulkPhotoFull" class="bulk-photo-full" alt="Scanned sheet zoomed" onclick="toggleBulkPhotoZoom()" />
+
+        <div id="bulkScanNotes" class="warning-banner" style="display:none;"></div>
+
+        <div class="row-2" style="margin-bottom:10px;">
+          <div>
+            <label class="form-label">Sheet Date</label>
+            <input type="date" id="bulkGlobalDate" class="input-ctrl" style="padding:9px 10px;font-size:13px;" />
+          </div>
+          <div>
+            <label class="form-label">
+              <span>Rate Override</span>
+              <button type="button" class="inline-link-btn" onclick="applyBulkGlobalRate()">Apply All</button>
+            </label>
+            <input type="number" id="bulkGlobalRate" class="input-ctrl" style="padding:9px 10px;font-size:13px;" step="0.5" placeholder="₹/tray" />
+          </div>
+        </div>
+
+        <div id="bulkRowsContainer"></div>
+
+        <button type="button" class="btn-secondary" style="width:100%;margin-bottom:12px;" onclick="addEmptyBulkRow()">+ Add Missing Row</button>
+
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-secondary" style="flex:1;" onclick="closeBulkReviewModal()">Cancel</button>
+          <button type="button" id="bulkCommitBtn" class="btn-primary" style="flex:2;margin-top:0;" onclick="commitBulkSales()">Save Verified Sales</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2079,9 +2352,60 @@ function getNextInvoiceId() {
   return 'TSR-' + String(next).padStart(4, '0');
 }
 
+function isDeletedTx(obj) {
+  return !!(obj && (obj.deleted === true || String(obj.deleted).trim().toLowerCase() === 'true'));
+}
+
 function fmtINR(num) {
   const n = Number(num) || 0;
-  return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+  const neg = n < 0;
+  const abs = Math.abs(n);
+  return (neg ? '-₹' : '₹') + abs.toLocaleString('en-IN', { minimumFractionDigits: abs % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+}
+
+function numberToIndianWords(amount) {
+  const num = Math.abs(Number(amount) || 0);
+  const rupees = Math.floor(num);
+  const paise = Math.round((num - rupees) * 100);
+
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+  function twoDigits(n) {
+    if (n === 0) return '';
+    if (n < 20) return ones[n];
+    return tens[Math.floor(n / 10)] + (n % 10 ? ' ' + ones[n % 10] : '');
+  }
+
+  function threeDigits(n) {
+    if (n === 0) return '';
+    const h = Math.floor(n / 100);
+    const rem = n % 100;
+    return (h ? ones[h] + ' Hundred' + (rem ? ' ' : '') : '') + twoDigits(rem);
+  }
+
+  function convertInt(n) {
+    if (n === 0) return 'Zero';
+    let parts = [];
+    const crore = Math.floor(n / 10000000);
+    n %= 10000000;
+    const lakh = Math.floor(n / 100000);
+    n %= 100000;
+    const thousand = Math.floor(n / 1000);
+    n %= 1000;
+    if (crore) parts.push(convertInt(crore) + ' Crore');
+    if (lakh) parts.push(twoDigits(lakh) + ' Lakh');
+    if (thousand) parts.push(twoDigits(thousand) + ' Thousand');
+    if (n) parts.push(threeDigits(n));
+    return parts.join(' ');
+  }
+
+  let result = 'Rupees ' + convertInt(rupees);
+  if (paise > 0) {
+    result += ' and ' + twoDigits(paise) + ' Paise';
+  }
+  return result + ' Only';
 }
 
 function getEffectivePaid(tx) {
@@ -2121,9 +2445,9 @@ function loadState() {
 
 function migrateLegacyLinkedRows() {
   let changed = false;
-  const billsWithLinks = state.transactions.filter(t => !t.deleted && t.linkId && (t.type === 'SALE' || t.type === 'PURCHASE'));
+  const billsWithLinks = state.transactions.filter(t => !isDeletedTx(t) && t.linkId && (t.type === 'SALE' || t.type === 'PURCHASE'));
   billsWithLinks.forEach(bill => {
-    const partner = state.transactions.find(t => !t.deleted && t.linkId === bill.linkId && t.id !== bill.id);
+    const partner = state.transactions.find(t => !isDeletedTx(t) && t.linkId === bill.linkId && t.id !== bill.id);
     if (partner) {
       bill.paymentMode = 'Part Payment';
       bill.paidAmount = Number(partner.amount) || 0;
@@ -2375,11 +2699,11 @@ function updateAppPin() {
    BALANCE, STOCK & LATEST NET PURCHASE RATE CALCULATIONS
    ========================================================= */
 function getVendorBalance(vendorId, upToDate = null) {
-  const v = state.vendors.find(x => x.id === vendorId && !x.deleted);
+  const v = state.vendors.find(x => x.id === vendorId && !isDeletedTx(x));
   if (!v) return 0;
   let bal = (Number(v.openingBalance) || 0) + (Number(v.carryoverBalance) || 0);
   state.transactions.forEach(tx => {
-    if (tx.deleted || tx.partyId !== vendorId) return;
+    if (isDeletedTx(tx) || tx.partyId !== vendorId) return;
     if (upToDate && tx.date >= upToDate) return;
     if (tx.type === 'PURCHASE') {
       bal += getUnpaidDelta(tx);
@@ -2391,11 +2715,11 @@ function getVendorBalance(vendorId, upToDate = null) {
 }
 
 function getShopBalance(shopId, upToDate = null, excludeTxId = null) {
-  const s = state.shops.find(x => x.id === shopId && !x.deleted);
+  const s = state.shops.find(x => x.id === shopId && !isDeletedTx(x));
   if (!s) return 0;
   let bal = (Number(s.openingBalance) || 0) + (Number(s.carryoverBalance) || 0);
   state.transactions.forEach(tx => {
-    if (tx.deleted || tx.partyId !== shopId) return;
+    if (isDeletedTx(tx) || tx.partyId !== shopId) return;
     if (excludeTxId && tx.id === excludeTxId) return;
     if (upToDate && tx.date >= upToDate) return;
     if (tx.type === 'SALE') {
@@ -2407,28 +2731,61 @@ function getShopBalance(shopId, upToDate = null, excludeTxId = null) {
   return Math.round(bal * 100) / 100;
 }
 
-function getLatestNetPurchaseRate(limitDate, strictBefore = false) {
+function getLatestNetPurchaseRate(limitDate, strictBefore = false, txList = null) {
+  const source = Array.isArray(txList) ? txList : state.transactions;
   let latestRate = 0;
   let latestDate = '';
-  state.transactions.forEach(tx => {
-    if (tx.deleted || tx.type !== 'PURCHASE') return;
+  let latestUpdated = '';
+  source.forEach(tx => {
+    if (isDeletedTx(tx) || tx.type !== 'PURCHASE' || !tx.date) return;
     if (strictBefore ? (tx.date >= limitDate) : (tx.date > limitDate)) return;
-    const netRate = Number(tx.rate) || ((Number(tx.marketRate) || 0) - (Number(tx.commission) || 0));
-    if (netRate > 0 && tx.date >= latestDate) {
+    const calcNet = (Number(tx.marketRate) || 0) - (Number(tx.commission) || 0);
+    const netRate = (Number(tx.marketRate) > 0) ? calcNet : (Number(tx.rate) || 0);
+    if (netRate <= 0) return;
+    const upd = String(tx.updatedAt || '');
+    if (tx.date > latestDate || (tx.date === latestDate && upd >= latestUpdated)) {
       latestDate = tx.date;
-      latestRate = netRate;
+      latestUpdated = upd;
+      latestRate = Math.round(netRate * 100) / 100;
     }
   });
   return latestRate;
 }
 
-function getStockSummary(fromDate = null, toDate = null) {
+function getStockSummary(fromDate = null, toDate = null, cloudDaybookStock = null) {
+  if (cloudDaybookStock) {
+    const baseOpen = Number(cloudDaybookStock.opening) || 0;
+    const periodIn = Number(cloudDaybookStock.purchased) || 0;
+    const periodOut = Number(cloudDaybookStock.sold) || 0;
+    const closing = Number(cloudDaybookStock.closing) || (baseOpen + periodIn - periodOut);
+
+    let openRate = Number(cloudDaybookStock.priorNetPurchaseRate) || 0;
+    if (!openRate && (Number(state.openingStockRate) || 0) > 0) openRate = Number(state.openingStockRate);
+    if (!openRate) openRate = Number(cloudDaybookStock.closingNetPurchaseRate) || 0;
+    if (!openRate) openRate = Number(state.todaysRate) || 0;
+
+    let closeRate = Number(cloudDaybookStock.closingNetPurchaseRate) || 0;
+    if (!closeRate && (Number(state.openingStockRate) || 0) > 0) closeRate = Number(state.openingStockRate);
+    if (!closeRate) closeRate = Number(state.todaysRate) || 0;
+
+    return {
+      opening: baseOpen,
+      purchased: periodIn,
+      sold: periodOut,
+      closing,
+      openRate,
+      closeRate,
+      openValue: Math.round(baseOpen * openRate * 100) / 100,
+      closeValue: Math.round(closing * closeRate * 100) / 100
+    };
+  }
+
   let baseOpen = (Number(state.openingStockTrays) || 0) + (Number(state.carryoverStockTrays) || 0);
   let periodIn = 0;
   let periodOut = 0;
 
   state.transactions.forEach(tx => {
-    if (tx.deleted) return;
+    if (isDeletedTx(tx)) return;
     const tr = Number(tx.trays) || 0;
     if (fromDate && tx.date < fromDate) {
       if (tx.type === 'PURCHASE') baseOpen += tr;
@@ -2441,9 +2798,10 @@ function getStockSummary(fromDate = null, toDate = null) {
   });
 
   const closing = baseOpen + periodIn - periodOut;
+  const effFrom = fromDate || todayStr();
   const effTo = toDate || todayStr();
 
-  let openRate = fromDate ? getLatestNetPurchaseRate(fromDate, true) : 0;
+  let openRate = getLatestNetPurchaseRate(effFrom, true);
   if (!openRate && (Number(state.openingStockRate) || 0) > 0) {
     openRate = Number(state.openingStockRate);
   }
@@ -2622,6 +2980,7 @@ function saveOpeningStock() {
   state.openingStockRate = Math.max(0, rate);
   state.openingStockLocked = true;
   saveState();
+  triggerImmediateSync();
   closeModal('stockModal');
   renderDashboard();
   showToast('Opening Stock Saved & Locked 🔒');
@@ -2745,7 +3104,7 @@ function renderDashboard() {
   let purAmt = 0, purTrays = 0;
   let collAmt = 0, expAmt = 0, expCount = 0;
 
-  const todayTxs = state.transactions.filter(t => !t.deleted && t.date === today);
+  const todayTxs = state.transactions.filter(t => !isDeletedTx(t) && t.date === today);
   todayTxs.forEach(t => {
     const amt = Number(t.amount) || 0;
     const tr = Number(t.trays) || 0;
@@ -2773,12 +3132,12 @@ function renderDashboard() {
   document.getElementById('dashExpenseCount').textContent = `${expCount} ${expCount === 1 ? 'entry' : 'entries'}`;
 
   let totalRec = 0;
-  state.shops.filter(s => !s.deleted).forEach(s => {
+  state.shops.filter(s => !isDeletedTx(s)).forEach(s => {
     const b = getShopBalance(s.id);
     if (b > 0) totalRec += b;
   });
   let totalPay = 0;
-  state.vendors.filter(v => !v.deleted).forEach(v => {
+  state.vendors.filter(v => !isDeletedTx(v)).forEach(v => {
     const b = getVendorBalance(v.id);
     if (b > 0) totalPay += b;
   });
@@ -2880,8 +3239,8 @@ function filterDropdown(key) {
   const listEl = document.getElementById(`${key}List`);
   const isVendor = key.toLowerCase().includes('vendor');
   const items = isVendor
-    ? state.vendors.filter(v => !v.deleted && v.name.toLowerCase().includes(q))
-    : state.shops.filter(s => !s.deleted && (s.name.toLowerCase().includes(q) || (s.area || '').toLowerCase().includes(q)));
+    ? state.vendors.filter(v => !isDeletedTx(v) && v.name.toLowerCase().includes(q))
+    : state.shops.filter(s => !isDeletedTx(s) && (s.name.toLowerCase().includes(q) || (s.area || '').toLowerCase().includes(q)));
 
   if (items.length === 0) {
     listEl.innerHTML = `<div style="padding:12px;font-size:12px;color:var(--text-muted);text-align:center;">No matches found</div>`;
@@ -3107,6 +3466,7 @@ function savePurchase() {
   });
 
   saveState();
+  triggerImmediateSync();
   resetPurchaseForm();
   showToast(isPart ? 'Purchase Saved (Part Payment)!' : 'Purchase Saved!');
 }
@@ -3155,6 +3515,7 @@ function saveVendorPayment() {
   });
 
   saveState();
+  triggerImmediateSync();
   resetVendorPaymentForm();
   showToast('Vendor Payment Saved!');
 }
@@ -3250,6 +3611,7 @@ function saveSale(shareInvoiceAfter = false) {
 
   state.transactions.push(saleRecord);
   saveState();
+  triggerImmediateSync();
   resetSalesForm();
   showToast(`Sale ${invId} Saved!`);
 
@@ -3264,7 +3626,7 @@ async function generateSalesInvoicePDF(tx) {
     return;
   }
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a5' });
 
   if (RUPEE_FONT_B64 && RUPEE_FONT_B64.length > 100) {
     doc.addFileToVFS('GoogleSans.ttf', RUPEE_FONT_B64);
@@ -3273,47 +3635,63 @@ async function generateSalesInvoicePDF(tx) {
     doc.setFont('GoogleSans', 'normal');
   }
 
+  const pageW = 148;
+  const pageH = 210;
+  const marginX = 10;
+  const contentW = pageW - (marginX * 2);
   const prof = state.companyProfile || {};
   const shop = state.shops.find(s => s.id === tx.partyId) || {};
 
-  // Top Blue Banner Header
+  doc.setFontSize(7.6);
+  const leftHeaderLines = [];
+  if (prof.address) {
+    String(prof.address).split(/\r?\n/).forEach(rawLine => {
+      const trimmed = rawLine.trim();
+      if (!trimmed) return;
+      doc.splitTextToSize(trimmed, 82).forEach(w => leftHeaderLines.push(w));
+    });
+  }
+  if (prof.fssai) {
+    leftHeaderLines.push(`FSSAI: ${prof.fssai}`);
+  }
+
+  const lineGap = 3.5;
+  const leftEndY = 15.5 + (leftHeaderLines.length * lineGap);
+  const bannerH = Math.max(27, leftEndY + 3.5);
+
   doc.setFillColor(28, 126, 214);
-  doc.rect(0, 0, 210, 34, 'F');
+  doc.rect(0, 0, pageW, bannerH, 'F');
   doc.setTextColor(255, 255, 255);
-  doc.setFontSize(19);
-  doc.text(prof.name || 'TSR Egg Shop', 14, 14);
+
+  doc.setFontSize(14);
+  doc.text(prof.name || 'TSR Egg Shop', marginX, 10.5);
+
+  doc.setFontSize(7.6);
+  leftHeaderLines.forEach((line, idx) => {
+    doc.text(line, marginX, 15.5 + (idx * lineGap));
+  });
 
   doc.setFontSize(9.5);
-  let headerSub = [];
-  if (prof.address) headerSub.push(prof.address.replace(/\n/g, ', '));
-  if (prof.fssai) headerSub.push(`FSSAI: ${prof.fssai}`);
-  if (headerSub.length > 0) {
-    const wrapped = doc.splitTextToSize(headerSub.join('  |  '), 135);
-    doc.text(wrapped, 14, 21);
-  }
+  doc.text('TAX / SALES INVOICE', pageW - marginX, 10.5, { align: 'right' });
+  doc.setFontSize(8);
+  doc.text(`Invoice No: ${tx.id}`, pageW - marginX, 15.8, { align: 'right' });
+  doc.text(`Date: ${fmtDateDMY(tx.date)}`, pageW - marginX, 20.2, { align: 'right' });
 
-  doc.setFontSize(13);
-  doc.text('TAX / SALES INVOICE', 196, 14, { align: 'right' });
-  doc.setFontSize(10);
-  doc.text(`Invoice No: ${tx.id}`, 196, 21, { align: 'right' });
-  doc.text(`Date: ${fmtDateDMY(tx.date)}`, 196, 27, { align: 'right' });
-
-  // Bill To Box
+  const billToY = bannerH + 4;
   doc.setFillColor(247, 250, 252);
-  doc.roundedRect(14, 40, 182, 20, 3, 3, 'F');
+  doc.roundedRect(marginX, billToY, contentW, 14.5, 2.5, 2.5, 'F');
   doc.setTextColor(108, 122, 147);
-  doc.setFontSize(8.5);
-  doc.text('BILL TO:', 18, 46);
+  doc.setFontSize(7.5);
+  doc.text('BILL TO:', marginX + 3.5, billToY + 4.8);
   doc.setTextColor(20, 33, 61);
-  doc.setFontSize(12);
-  doc.text(tx.partyName || 'Customer', 18, 53);
+  doc.setFontSize(10.5);
+  doc.text(tx.partyName || 'Customer', marginX + 3.5, billToY + 11);
   if (shop.area || shop.route) {
-    doc.setFontSize(9.5);
+    doc.setFontSize(8);
     doc.setTextColor(108, 122, 147);
-    doc.text([shop.area, shop.route].filter(Boolean).join(' • '), 192, 53, { align: 'right' });
+    doc.text([shop.area, shop.route].filter(Boolean).join(' • '), pageW - marginX - 3.5, billToY + 11, { align: 'right' });
   }
 
-  // Section A: Current Invoice Table
   const trays = Number(tx.trays) || 0;
   const rate = Number(tx.rate) || 0;
   const roundOff = Number(tx.roundOff) || 0;
@@ -3321,83 +3699,118 @@ async function generateSalesInvoicePDF(tx) {
   const netBill = Number(tx.amount) || 0;
   const paidToday = getEffectivePaid(tx);
   const currentBillDue = Math.max(0, Math.round((netBill - paidToday) * 100) / 100);
-  const modeLabel = tx.paymentMode === 'Part Payment'
-    ? `Part Payment (${tx.paidMode || 'Cash'})`
-    : tx.paymentMode;
 
   const itemRows = [
     ['1', 'Eggs (30-Egg Tray)', String(trays), fmtINR(rate), fmtINR(gross)]
   ];
   if (roundOff > 0) {
-    itemRows.push(['', 'Less: Round Off', '', '', `−${fmtINR(roundOff)}`]);
+    itemRows.push(['', 'Less: Round Off', '', '', `-${fmtINR(roundOff)}`]);
   }
 
   const footRows = [
-    ['', '', '', 'Current Invoice Total', fmtINR(netBill)],
-    ['', '', '', `Paid Today (${modeLabel})`, fmtINR(paidToday)],
-    ['', '', '', 'Current Bill Balance Due', fmtINR(currentBillDue)]
+    [
+      { content: 'Total', colSpan: 4, styles: { halign: 'right' } },
+      { content: fmtINR(netBill), styles: { halign: 'right' } }
+    ],
+    [
+      { content: 'Amount received', colSpan: 4, styles: { halign: 'right' } },
+      { content: fmtINR(paidToday), styles: { halign: 'right' } }
+    ],
+    [
+      { content: 'Balance Amount', colSpan: 4, styles: { halign: 'right' } },
+      { content: fmtINR(currentBillDue), styles: { halign: 'right' } }
+    ]
   ];
 
   doc.autoTable({
-    startY: 66,
-    head: [['#', 'Item Description', 'Trays', 'Rate / Tray', 'Amount']],
+    startY: billToY + 18,
+    margin: { left: marginX, right: marginX },
+    head: [['#', 'Item Description', 'Trays', 'Rate', 'Amount']],
     body: itemRows,
     foot: footRows,
     theme: 'grid',
-    styles: { font: 'GoogleSans', fontSize: 9.5, cellPadding: 3.5 },
+    styles: { font: 'GoogleSans', fontSize: 8.5, cellPadding: 2.6 },
     headStyles: { fillColor: [28, 126, 214], textColor: 255, fontStyle: 'bold' },
-    footStyles: { fillColor: [240, 247, 255], textColor: [20, 33, 61], fontStyle: 'bold' },
+    footStyles: { fillColor: [240, 247, 255], textColor: [20, 33, 61], fontStyle: 'normal' },
     columnStyles: {
-      0: { cellWidth: 12 },
-      2: { halign: 'right', cellWidth: 24 },
-      3: { halign: 'right', cellWidth: 34 },
-      4: { halign: 'right', cellWidth: 38 }
+      0: { cellWidth: 10 },
+      1: { cellWidth: 50 },
+      2: { halign: 'right', cellWidth: 18 },
+      3: { halign: 'right', cellWidth: 22 },
+      4: { halign: 'right', cellWidth: 28 }
     }
   });
 
-  let cursorY = doc.lastAutoTable.finalY + 8;
+  let cursorY = doc.lastAutoTable.finalY + 5.5;
 
-  // Section B: Separate Account Ledger Summary (ONLY shown if Previous Due != 0 OR Closing Balance != 0)
+  doc.setTextColor(20, 33, 61);
+  doc.setFontSize(8);
+  const wordsText = `Amount in Words: ${numberToIndianWords(netBill)}`;
+  const wordsLines = doc.splitTextToSize(wordsText, contentW);
+  doc.text(wordsLines, marginX, cursorY);
+  cursorY += (wordsLines.length * 3.8) + 4;
+
   const prevDue = getShopBalance(tx.partyId, null, tx.id);
   const closingBalance = Math.round((prevDue + currentBillDue) * 100) / 100;
 
   if (prevDue !== 0 || closingBalance !== 0) {
+    const ledgerH = 26;
     doc.setFillColor(20, 33, 61);
-    doc.roundedRect(14, cursorY, 182, 28, 3, 3, 'F');
+    doc.roundedRect(marginX, cursorY, contentW, ledgerH, 2.5, 2.5, 'F');
     doc.setTextColor(255, 255, 255);
-    doc.setFontSize(9);
-    doc.text('ACCOUNT LEDGER SUMMARY (SEPARATE FROM CURRENT BILL)', 18, cursorY + 7);
 
-    doc.setFontSize(9.5);
-    doc.text(`Previous Outstanding Balance: ${fmtINR(prevDue)}`, 18, cursorY + 14);
-    doc.text(`(+) Current Bill Balance Due: ${fmtINR(currentBillDue)}`, 18, cursorY + 20);
+    doc.setFont('GoogleSans', 'normal');
+    doc.setFontSize(8.2);
+    doc.text('ACCOUNT LEDGER SUMMARY', pageW / 2, cursorY + 5.8, { align: 'center' });
 
-    doc.setFontSize(11.5);
-    doc.text(`Total Closing Receivable: ${fmtINR(closingBalance)}`, 192, cursorY + 20, { align: 'right' });
-    cursorY += 35;
-  }
-
-  // Bank Details & Terms Footer
-  if (prof.bank) {
-    doc.setTextColor(20, 33, 61);
-    doc.setFontSize(9.5);
-    doc.text('Bank & UPI Details:', 14, cursorY);
-    doc.setTextColor(80, 90, 110);
+    const leftX = marginX + 4;
     doc.setFontSize(8.5);
-    const bankLines = doc.splitTextToSize(prof.bank, 182);
-    doc.text(bankLines, 14, cursorY + 5);
-    cursorY += 6 + (bankLines.length * 4.5);
+    doc.text(`Previous Outstanding: ${fmtINR(prevDue)}`, leftX, cursorY + 12.2);
+    doc.text(`Current Bill Balance: ${fmtINR(currentBillDue)}`, leftX, cursorY + 17.4);
+
+    const recLabel = 'Total Receivable: ';
+    const recAmtStr = fmtINR(closingBalance);
+    doc.text(recLabel, leftX, cursorY + 22.8);
+    const recAmtX = leftX + doc.getTextWidth(recLabel);
+
+    doc.setFont('GoogleSans', 'bold');
+    doc.setDrawColor(255, 255, 255);
+    doc.setLineWidth(0.24);
+    doc.text(recAmtStr, recAmtX, cursorY + 22.8, { renderingMode: 'fillThenStroke' });
+    doc.setFont('GoogleSans', 'normal');
+    doc.setLineWidth(0.2);
+
+    cursorY += ledgerH + 6;
   }
 
-  if (prof.terms) {
+  const footerLineY = pageH - 8;
+  if (prof.bank && cursorY < footerLineY - 12) {
     doc.setTextColor(20, 33, 61);
-    doc.setFontSize(9.5);
-    doc.text('Terms & Conditions:', 14, cursorY + 2);
+    doc.setFontSize(8.2);
+    doc.text('Bank & UPI Details:', marginX, cursorY);
     doc.setTextColor(80, 90, 110);
-    doc.setFontSize(8.5);
-    const termLines = doc.splitTextToSize(prof.terms, 182);
-    doc.text(termLines, 14, cursorY + 7);
+    doc.setFontSize(7.4);
+    const bankLines = doc.splitTextToSize(prof.bank, contentW);
+    doc.text(bankLines, marginX, cursorY + 4);
+    cursorY += 4.5 + (bankLines.length * 3.4);
   }
+
+  if (prof.terms && cursorY < footerLineY - 8) {
+    doc.setTextColor(20, 33, 61);
+    doc.setFontSize(8.2);
+    doc.text('Terms & Conditions:', marginX, cursorY + 1.5);
+    doc.setTextColor(80, 90, 110);
+    doc.setFontSize(7.4);
+    const termLines = doc.splitTextToSize(prof.terms, contentW);
+    doc.text(termLines, marginX, cursorY + 5.5);
+  }
+
+  doc.setDrawColor(226, 233, 242);
+  doc.setLineWidth(0.25);
+  doc.line(marginX, footerLineY - 4.5, pageW - marginX, footerLineY - 4.5);
+  doc.setTextColor(108, 122, 147);
+  doc.setFontSize(7.3);
+  doc.text('This is a electronically generated Invoice. Signature Not required.', pageW / 2, footerLineY, { align: 'center' });
 
   const fileName = `Invoice_${tx.id}_${(tx.partyName || 'Shop').replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
   const blob = doc.output('blob');
@@ -3417,7 +3830,7 @@ async function generateSalesInvoicePDF(tx) {
 
 function shareEditedSaleInvoice() {
   const id = document.getElementById('editTxId').value;
-  const tx = state.transactions.find(t => t.id === id && !t.deleted && t.type === 'SALE');
+  const tx = state.transactions.find(t => t.id === id && !isDeletedTx(t) && t.type === 'SALE');
   if (!tx) return;
   generateSalesInvoicePDF(tx);
 }
@@ -3466,6 +3879,7 @@ function saveShopPayment() {
   });
 
   saveState();
+  triggerImmediateSync();
   resetShopPaymentForm();
   showToast('Shop Collection Saved!');
 }
@@ -3564,6 +3978,7 @@ function saveExpense() {
   }
 
   saveState();
+  triggerImmediateSync();
   document.getElementById('expAmount').value = '';
   document.getElementById('expNotes').value = '';
   selectMode('exp', 'Cash');
@@ -3584,6 +3999,7 @@ function deleteExpense() {
     state.transactions[idx].updatedAt = new Date().toISOString();
   }
   saveState();
+  triggerImmediateSync();
   closeModal('expenseModal');
   renderDashboard();
   if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
@@ -3658,7 +4074,7 @@ function saveVendor() {
   const openingBalance = uiState.vendorOpenType === 'advance' ? -rawOpen : rawOpen;
 
   if (!name) return showToast('Enter Vendor Name');
-  const dup = state.vendors.find(v => !v.deleted && v.id !== editId && v.name.toLowerCase() === name.toLowerCase());
+  const dup = state.vendors.find(v => !isDeletedTx(v) && v.id !== editId && v.name.toLowerCase() === name.toLowerCase());
   if (dup) return showToast('Vendor already exists');
 
   if (editId) {
@@ -3674,6 +4090,7 @@ function saveVendor() {
       };
     }
     saveState();
+    triggerImmediateSync();
     closeModal('vendorModal');
     showToast('Vendor Updated');
   } else {
@@ -3689,6 +4106,7 @@ function saveVendor() {
     };
     state.vendors.push(newVendor);
     saveState();
+    triggerImmediateSync();
     closeModal('vendorModal');
     selectDropdownItem('purVendor', newVendor.id);
     selectDropdownItem('vpayVendor', newVendor.id);
@@ -3735,7 +4153,7 @@ function saveShop() {
   const route = document.getElementById('shopRouteInput').value.trim();
 
   if (!name) return showToast('Enter Shop Name');
-  const dup = state.shops.find(s => !s.deleted && s.id !== editId && s.name.toLowerCase() === name.toLowerCase());
+  const dup = state.shops.find(s => !isDeletedTx(s) && s.id !== editId && s.name.toLowerCase() === name.toLowerCase());
   if (dup) return showToast('Shop already exists');
 
   if (editId) {
@@ -3752,6 +4170,7 @@ function saveShop() {
       };
     }
     saveState();
+    triggerImmediateSync();
     closeModal('shopModal');
     showToast('Shop Updated');
   } else {
@@ -3768,6 +4187,7 @@ function saveShop() {
     };
     state.shops.push(newShop);
     saveState();
+    triggerImmediateSync();
     closeModal('shopModal');
     selectDropdownItem('salShop', newShop.id);
     selectDropdownItem('spayShop', newShop.id);
@@ -3782,7 +4202,7 @@ function openManageModal(type) {
 
   if (type === 'vendors') {
     titleEl.textContent = 'Manage Vendors';
-    const list = state.vendors.filter(v => !v.deleted);
+    const list = state.vendors.filter(v => !isDeletedTx(v));
     bodyEl.innerHTML = `
       <button class="btn-primary" style="margin-bottom:14px;" onclick="closeModal('manageModal'); openVendorModal()">+ Add New Vendor</button>
       ${list.length === 0 ? '<div style="text-align:center;color:var(--text-muted);padding:16px;">No vendors added yet.</div>' : list.map(v => `
@@ -3800,7 +4220,7 @@ function openManageModal(type) {
     `;
   } else if (type === 'shops') {
     titleEl.textContent = 'Manage Shops';
-    const list = state.shops.filter(s => !s.deleted);
+    const list = state.shops.filter(s => !isDeletedTx(s));
     bodyEl.innerHTML = `
       <button class="btn-primary" style="margin-bottom:14px;" onclick="closeModal('manageModal'); openShopModal()">+ Add New Shop</button>
       ${list.length === 0 ? '<div style="text-align:center;color:var(--text-muted);padding:16px;">No shops added yet.</div>' : list.map(s => `
@@ -3843,6 +4263,7 @@ function deleteMaster(kind, id) {
     item.dirty = true;
     item.updatedAt = new Date().toISOString();
     saveState();
+    triggerImmediateSync();
     openManageModal(kind === 'vendor' ? 'vendors' : 'shops');
     showToast('Deleted');
   }
@@ -3923,8 +4344,14 @@ function recalcEditPopupTotal(txType, isCredit) {
   return billTotal;
 }
 
+function discardAndCloseEditModal() {
+  document.getElementById('editTxId').value = '';
+  document.getElementById('editTxDynamicFields').innerHTML = '';
+  closeModal('editTxModal');
+}
+
 function openEditTx(id) {
-  const tx = state.transactions.find(t => t.id === id && !t.deleted);
+  const tx = state.transactions.find(t => t.id === id && !isDeletedTx(t));
   if (!tx) return showToast('Historical cloud records (>90 days) are read-only');
   if (tx.type === 'EXPENSE') {
     openExpenseModal(tx);
@@ -4063,6 +4490,7 @@ function updateTransaction() {
   tx.dirty = true;
   tx.updatedAt = new Date().toISOString();
   saveState();
+  triggerImmediateSync();
   closeModal('editTxModal');
   renderDashboard();
   if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
@@ -4083,6 +4511,7 @@ function deleteTransaction() {
   tx.updatedAt = new Date().toISOString();
 
   saveState();
+  triggerImmediateSync();
   closeModal('editTxModal');
   renderDashboard();
   if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
@@ -4124,12 +4553,14 @@ function populateStatementPartyDropdown() {
     lbl.textContent = 'Select Shop / Report';
     sel.innerHTML =
       `<option value="">All Shops</option>` +
-      `<option value="__OUTSTANDING__">📊 Shop Outstanding Summary (> ₹0)</option>` +
-      state.shops.filter(s => !s.deleted).map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      `<option value="__OUTSTANDING__">📊 Shop Outstanding Summary</option>` +
+      state.shops.filter(s => !isDeletedTx(s)).map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
   } else if (tab === 'vendor') {
-    lbl.textContent = 'Select Vendor';
-    sel.innerHTML = `<option value="">All Vendors</option>` +
-      state.vendors.filter(v => !v.deleted).map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+    lbl.textContent = 'Select Vendor / Report';
+    sel.innerHTML =
+      `<option value="">All Vendors</option>` +
+      `<option value="__VENDOR_SUMMARY__">📊 Vendor Balance Summary</option>` +
+      state.vendors.filter(v => !isDeletedTx(v)).map(v => `<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
   } else if (tab === 'expense') {
     lbl.textContent = 'Filter Category';
     sel.innerHTML = `<option value="">All Categories</option>` +
@@ -4178,14 +4609,14 @@ async function renderStatement() {
   const footer = document.getElementById('pinnedFooterContent');
   const cloudNotice = document.getElementById('cloudNotice');
 
-  // SHOP OUTSTANDING SUMMARY REPORT (S.No | Shop Name | Outstanding > ₹0)
+  // SHOP OUTSTANDING SUMMARY REPORT
   if (tab === 'shop' && filterVal === '__OUTSTANDING__') {
     cloudNotice.style.display = 'none';
     document.getElementById('stmtTableHeading').textContent = 'Shop Outstanding Summary';
     thead.innerHTML = `<tr><th style="width:46px;">S.No</th><th>Shop Name</th><th class="num">Outstanding</th></tr>`;
 
     const dueShops = state.shops
-      .filter(s => !s.deleted)
+      .filter(s => !isDeletedTx(s))
       .map(s => ({ name: s.name, due: getShopBalance(s.id) }))
       .filter(x => x.due > 0)
       .sort((a, b) => b.due - a.due);
@@ -4225,16 +4656,73 @@ async function renderStatement() {
     return;
   }
 
+  // VENDOR BALANCE SUMMARY REPORT
+  if (tab === 'vendor' && filterVal === '__VENDOR_SUMMARY__') {
+    cloudNotice.style.display = 'none';
+    document.getElementById('stmtTableHeading').textContent = 'Vendor Balance Summary';
+    thead.innerHTML = `<tr><th style="width:44px;">S.No</th><th>Vendor Name</th><th>Status</th><th class="num">Balance</th></tr>`;
+
+    const activeVendors = state.vendors
+      .filter(v => !isDeletedTx(v))
+      .map(v => ({ name: v.name, bal: getVendorBalance(v.id) }))
+      .filter(x => x.bal !== 0)
+      .sort((a, b) => b.bal - a.bal);
+
+    let totalPayable = 0;
+    let totalAdvance = 0;
+    const pdfRows = [];
+
+    if (activeVendors.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:18px;">All vendor balances are settled!</td></tr>`;
+    } else {
+      tbody.innerHTML = activeVendors.map((item, idx) => {
+        const isPayable = item.bal > 0;
+        if (isPayable) totalPayable += item.bal;
+        else totalAdvance += Math.abs(item.bal);
+        const statusTxt = isPayable ? 'To Pay' : 'Advance';
+        pdfRows.push([String(idx + 1), item.name, statusTxt, fmtINR(Math.abs(item.bal))]);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(item.name)}</td>
+            <td><span class="badge ${isPayable ? 'badge-pay' : 'badge-sale'}">${statusTxt}</span></td>
+            <td class="num" style="color:${isPayable ? 'var(--danger)' : 'var(--success)'};font-weight:800;">${fmtINR(Math.abs(item.bal))}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    const netPayable = Math.round((totalPayable - totalAdvance) * 100) / 100;
+    document.getElementById('stmtRowCount').textContent = `${activeVendors.length} vendors`;
+    footer.innerHTML = `
+      <div class="pinned-item"><small>Vendors</small><strong>${activeVendors.length}</strong></div>
+      ${totalAdvance > 0 ? `<div class="pinned-item"><small>Advance</small><strong style="color:#69DB7C;">${fmtINR(totalAdvance)}</strong></div>` : ''}
+      <div class="pinned-item"><small>Total Payable</small><strong style="color:#FFD43B;">${fmtINR(totalPayable)}</strong></div>
+      <div class="pinned-item"><small>Net Balance</small><strong style="color:#4DABF7;">${fmtINR(netPayable)}</strong></div>
+    `;
+
+    currentReportSnapshot = {
+      title: 'Vendor Balance Summary',
+      period: `As of ${fmtDateDMY(todayStr())}`,
+      headers: ['S.No', 'Vendor Name', 'Status', 'Balance'],
+      rows: pdfRows,
+      foot: [['', 'TOTAL PAYABLE', totalAdvance > 0 ? `Adv: ${fmtINR(totalAdvance)}` : '', fmtINR(totalPayable)]]
+    };
+    return;
+  }
+
   const cutoff90 = daysAgoStr(90);
   const needsCloud = fromDate < cutoff90;
-  let txSource = state.transactions.filter(t => !t.deleted);
+  let txSource = state.transactions.filter(t => !isDeletedTx(t));
+  let serverOpeningBal = null;
+  let serverDaybookStock = null;
 
   if (needsCloud) {
-    cloudNotice.style.display = 'block';
+    cloudNotice.style.display = 'flex';
     if (!navigator.onLine || !state.scriptUrl) {
-      cloudNotice.textContent = '⚠ Offline or Google Sheet URL missing — showing local 90-day data only.';
+      cloudNotice.innerHTML = `<span>⚠ Offline — showing local 90-day data only.</span>`;
     } else {
-      cloudNotice.textContent = '☁ Fetching >90 day historical records from Google Sheets...';
+      cloudNotice.innerHTML = `<span class="inline-spinner"></span><span>Fetching historic data...</span>`;
       try {
         const res = await fetch(state.scriptUrl, {
           method: 'POST',
@@ -4249,11 +4737,15 @@ async function renderStatement() {
         });
         const data = await res.json();
         if (data.status === 'ok' && Array.isArray(data.transactions)) {
-          txSource = data.transactions;
-          cloudNotice.textContent = '☁ Showing historical records fetched from Google Sheets.';
+          txSource = data.transactions.filter(t => !isDeletedTx(t));
+          if (typeof data.openingBalance === 'number') serverOpeningBal = data.openingBalance;
+          if (data.daybookStock) serverDaybookStock = data.daybookStock;
+          cloudNotice.style.display = 'none';
+        } else {
+          cloudNotice.innerHTML = `<span>⚠ Could not fetch historic data — showing local data.</span>`;
         }
       } catch (e) {
-        cloudNotice.textContent = '⚠ Could not reach Google Sheets — showing local data.';
+        cloudNotice.innerHTML = `<span>⚠ Could not fetch historic data — showing local data.</span>`;
       }
     }
   } else {
@@ -4267,13 +4759,17 @@ async function renderStatement() {
 
     let openBal = 0;
     if (isSingleShop) {
-      const sObj = state.shops.find(s => s.id === filterVal);
-      if (sObj) openBal += (Number(sObj.openingBalance) || 0) + (needsCloud ? 0 : (Number(sObj.carryoverBalance) || 0));
-      txSource.forEach(t => {
-        if (t.date >= fromDate || t.partyId !== filterVal) return;
-        if (t.type === 'SALE') openBal += getUnpaidDelta(t);
-        if (t.type === 'SHOP_PAYMENT') openBal -= Number(t.amount) || 0;
-      });
+      if (needsCloud && serverOpeningBal !== null) {
+        openBal = serverOpeningBal;
+      } else {
+        const sObj = state.shops.find(s => s.id === filterVal);
+        if (sObj) openBal += (Number(sObj.openingBalance) || 0) + (needsCloud ? 0 : (Number(sObj.carryoverBalance) || 0));
+        txSource.forEach(t => {
+          if (isDeletedTx(t) || t.date >= fromDate || t.partyId !== filterVal) return;
+          if (t.type === 'SALE') openBal += getUnpaidDelta(t);
+          if (t.type === 'SHOP_PAYMENT') openBal -= Number(t.amount) || 0;
+        });
+      }
     }
 
     const rows = txSource
@@ -4387,13 +4883,17 @@ async function renderStatement() {
 
     let openBal = 0;
     if (isSingleVendor) {
-      const vObj = state.vendors.find(v => v.id === filterVal);
-      if (vObj) openBal += (Number(vObj.openingBalance) || 0) + (needsCloud ? 0 : (Number(vObj.carryoverBalance) || 0));
-      txSource.forEach(t => {
-        if (t.date >= fromDate || t.partyId !== filterVal) return;
-        if (t.type === 'PURCHASE') openBal += getUnpaidDelta(t);
-        if (t.type === 'VENDOR_PAYMENT') openBal -= Number(t.amount) || 0;
-      });
+      if (needsCloud && serverOpeningBal !== null) {
+        openBal = serverOpeningBal;
+      } else {
+        const vObj = state.vendors.find(v => v.id === filterVal);
+        if (vObj) openBal += (Number(vObj.openingBalance) || 0) + (needsCloud ? 0 : (Number(vObj.carryoverBalance) || 0));
+        txSource.forEach(t => {
+          if (isDeletedTx(t) || t.date >= fromDate || t.partyId !== filterVal) return;
+          if (t.type === 'PURCHASE') openBal += getUnpaidDelta(t);
+          if (t.type === 'VENDOR_PAYMENT') openBal -= Number(t.amount) || 0;
+        });
+      }
     }
 
     const rows = txSource
@@ -4585,7 +5085,7 @@ async function renderStatement() {
         `;
       }).join('');
 
-    const stk = getStockSummary(fromDate, toDate);
+    const stk = getStockSummary(fromDate, toDate, serverDaybookStock);
     const grossTradingProfit = (sales + stk.closeValue) - (stk.openValue + purchases);
     const netProfit = Math.round((grossTradingProfit - expenses) * 100) / 100;
 
@@ -4704,6 +5204,10 @@ async function exportStatementPDF(mode) {
 /* =========================================================
    CLOUD SYNC, VERIFY DISCREPANCY & 90-DAY PRUNE
    ========================================================= */
+let syncInFlight = false;
+let syncFollowupQueued = false;
+let immediateSyncTimer = null;
+
 function updateSyncBadge() {
   const dirtyCount =
     state.transactions.filter(t => t.dirty).length +
@@ -4712,7 +5216,11 @@ function updateSyncBadge() {
 
   const dot = document.getElementById('syncDot');
   const txt = document.getElementById('syncText');
-  if (!navigator.onLine) {
+  if (!dot || !txt) return;
+  if (syncInFlight) {
+    dot.className = 'sync-dot syncing';
+    txt.textContent = 'Syncing...';
+  } else if (!navigator.onLine) {
     dot.className = 'sync-dot offline';
     txt.textContent = dirtyCount > 0 ? `Offline (${dirtyCount})` : 'Offline';
   } else if (dirtyCount > 0) {
@@ -4722,6 +5230,16 @@ function updateSyncBadge() {
     dot.className = 'sync-dot';
     txt.textContent = 'Synced';
   }
+}
+
+function triggerImmediateSync() {
+  updateSyncBadge();
+  if (!navigator.onLine) return;
+  if (immediateSyncTimer) clearTimeout(immediateSyncTimer);
+  immediateSyncTimer = setTimeout(() => {
+    immediateSyncTimer = null;
+    syncNow(false);
+  }, 250);
 }
 
 function applyMetaFromServer(metaList) {
@@ -4752,8 +5270,13 @@ async function syncNow(manual = false) {
     return false;
   }
   if (!navigator.onLine) {
-    if (manual) showToast('Device is offline — will auto-sync when online');
+    if (manual) showToast('Device is offline — pooled locally for auto-sync');
+    updateSyncBadge();
     return false;
+  }
+  if (syncInFlight) {
+    syncFollowupQueued = true;
+    return true;
   }
 
   const dirtyTx = state.transactions.filter(t => t.dirty);
@@ -4764,11 +5287,21 @@ async function syncNow(manual = false) {
     return true;
   }
 
+  const txSentStamp = new Map(dirtyTx.map(t => [t.id, t.updatedAt]));
+  const vSentStamp = new Map(dirtyVendors.map(v => [v.id, v.updatedAt]));
+  const sSentStamp = new Map(dirtyShops.map(s => [s.id, s.updatedAt]));
+
+  syncInFlight = true;
+  updateSyncBadge();
   if (manual) showToast('Backing up to Google Sheets...');
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 14000) : null;
 
   try {
     const res = await fetch(url, {
       method: 'POST',
+      signal: controller ? controller.signal : undefined,
       body: JSON.stringify({
         action: 'sync',
         transactions: dirtyTx,
@@ -4787,28 +5320,37 @@ async function syncNow(manual = false) {
         ]
       })
     });
+    if (timeoutId) clearTimeout(timeoutId);
     const data = await res.json();
     if (data.status === 'ok') {
-      dirtyTx.forEach(t => t.dirty = false);
-      dirtyVendors.forEach(v => v.dirty = false);
-      dirtyShops.forEach(s => s.dirty = false);
+      dirtyTx.forEach(t => { if (t.updatedAt === txSentStamp.get(t.id)) t.dirty = false; });
+      dirtyVendors.forEach(v => { if (v.updatedAt === vSentStamp.get(v.id)) v.dirty = false; });
+      dirtyShops.forEach(s => { if (s.updatedAt === sSentStamp.get(s.id)) s.dirty = false; });
       if (data.meta) applyMetaFromServer(data.meta);
       state.lastSyncAt = new Date().toISOString();
       state.lastSyncError = '';
+      syncInFlight = false;
       saveState();
       renderDashboard();
       if (manual) showToast('☁ Backup Complete!');
+      if (syncFollowupQueued) {
+        syncFollowupQueued = false;
+        triggerImmediateSync();
+      }
       return true;
     } else {
       state.lastSyncError = data.message || 'Check Apps Script URL';
+      syncInFlight = false;
       saveState();
       if (manual) showToast('Sync error: ' + state.lastSyncError);
       return false;
     }
   } catch (e) {
-    state.lastSyncError = 'Network or Script URL unreachable';
+    if (timeoutId) clearTimeout(timeoutId);
+    state.lastSyncError = (e && e.name === 'AbortError') ? 'Sync timed out — queued for retry' : 'Network or Script URL unreachable';
+    syncInFlight = false;
     saveState();
-    if (manual) showToast('Backup failed — check internet or Script URL');
+    if (manual) showToast('Backup failed — pooled locally for retry');
     return false;
   }
 }
@@ -4835,9 +5377,9 @@ async function verifyLocalVsCloud() {
     });
     const data = await res.json();
     if (data.status !== 'ok') {
-      return showToast('Verify failed: ' + (data.message || 'Update Code.gs to v6'));
+      return showToast('Verify failed: ' + (data.message || 'Update Code.gs to v7'));
     }
-    const localActive = state.transactions.filter(t => !t.deleted && t.date >= cutoff);
+    const localActive = state.transactions.filter(t => !isDeletedTx(t) && t.date >= cutoff);
     const cloudIds = new Set(data.cloudTxIds || []);
     const missingInCloud = localActive.filter(t => !cloudIds.has(t.id));
 
@@ -4880,7 +5422,7 @@ async function restoreFromCloud() {
     });
     const data = await res.json();
     if (data.status === 'ok') {
-      state.vendors = (data.vendors || []).map(v => ({
+      state.vendors = (data.vendors || []).filter(v => !isDeletedTx(v)).map(v => ({
         ...v,
         defaultCommission: Number(v.defaultCommission) || 0,
         openingBalance: Number(v.openingBalance) || 0,
@@ -4888,14 +5430,14 @@ async function restoreFromCloud() {
         dirty: false,
         deleted: false
       }));
-      state.shops = (data.shops || []).map(s => ({
+      state.shops = (data.shops || []).filter(s => !isDeletedTx(s)).map(s => ({
         ...s,
         openingBalance: Number(s.openingBalance) || 0,
         carryoverBalance: Number(s.carryoverBalance) || 0,
         dirty: false,
         deleted: false
       }));
-      state.transactions = (data.transactions || []).map(t => ({
+      state.transactions = (data.transactions || []).filter(t => !isDeletedTx(t)).map(t => ({
         ...t,
         trays: Number(t.trays) || 0,
         marketRate: Number(t.marketRate) || 0,
@@ -4978,7 +5520,7 @@ async function runDaily90DayMaintenance() {
   }
 
   oldTxs.forEach(tx => {
-    if (tx.deleted) return;
+    if (isDeletedTx(tx)) return;
     const tr = Number(tx.trays) || 0;
     if (tx.type === 'SALE') {
       state.carryoverStockTrays = (Number(state.carryoverStockTrays) || 0) - tr;
@@ -5012,6 +5554,14 @@ async function runDaily90DayMaintenance() {
 /* HOURLY AUTO-SYNC & DAILY NECC RATE CHECK */
 function checkHourlyAutoSync() {
   if (!navigator.onLine || !state.scriptUrl) return;
+  const hasDirty =
+    state.transactions.some(t => t.dirty) ||
+    state.vendors.some(v => v.dirty) ||
+    state.shops.some(s => s.dirty);
+  if (hasDirty) {
+    syncNow(false);
+    return;
+  }
   const last = state.lastSyncAt ? new Date(state.lastSyncAt).getTime() : 0;
   const oneHourMs = 60 * 60 * 1000;
   if (Date.now() - last >= oneHourMs) {
@@ -5036,13 +5586,865 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+
+/* =========================================================
+   HYBRID AI COMMAND BAR (LOCAL INSTANT + GEMINI FALLBACK)
+   ========================================================= */
+function showAiResult(sourceType, htmlContent, actions = []) {
+  const card = document.getElementById('aiResultCard');
+  const pill = document.getElementById('aiSourcePill');
+  const body = document.getElementById('aiResultBody');
+  const actWrap = document.getElementById('aiResultActions');
+
+  pill.className = 'ai-source-pill ' + (sourceType === 'local' ? 'local' : 'cloud');
+  pill.textContent = sourceType === 'local' ? '⚡ Instant Local' : '✨ Gemini AI';
+  body.innerHTML = htmlContent;
+  actWrap.innerHTML = '';
+
+  (actions || []).forEach(a => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ai-action-chip';
+    btn.textContent = a.label;
+    btn.onclick = a.onClick;
+    actWrap.appendChild(btn);
+  });
+  card.classList.add('show');
+}
+
+function closeAiResultCard() {
+  document.getElementById('aiResultCard').classList.remove('show');
+}
+
+function findBestParty(list, queryText) {
+  const q = String(queryText || '').trim().toLowerCase();
+  if (!q) return null;
+  const active = list.filter(x => !isDeletedTx(x));
+  let match = active.find(x => x.name.toLowerCase() === q);
+  if (match) return match;
+  const contained = active
+    .filter(x => q.includes(x.name.toLowerCase()))
+    .sort((a, b) => b.name.length - a.name.length);
+  if (contained.length > 0) return contained[0];
+  match = active.find(x => x.name.toLowerCase().includes(q));
+  if (match) return match;
+  const tokens = q.split(/\s+/).filter(t => t.length >= 3);
+  for (const t of tokens) {
+    const m = active.find(x => x.name.toLowerCase().includes(t));
+    if (m) return m;
+  }
+  return null;
+}
+
+function detectModeInText(lower) {
+  if (/\bupi\b|\bgpay\b|\bphonepe\b|\bpaytm\b/.test(lower)) return 'UPI';
+  if (/\bcash\b/.test(lower)) return 'Cash';
+  if (/\bbank\b|\bneft\b|\bimps\b|\brtgs\b/.test(lower)) return 'Bank Transfer';
+  if (/\bcredit\b|\budhar\b|\bdue\b/.test(lower)) return 'Credit';
+  return '';
+}
+
+function openPartyStatementShortcut(tab, partyId, reportMode = '') {
+  switchPage('statements');
+  setStatementTab(tab);
+  const sel = document.getElementById('stmtPartySelect');
+  if (reportMode === 'outstanding' && tab === 'shop') {
+    sel.value = '__OUTSTANDING__';
+  } else if (reportMode === 'vendor_summary' && tab === 'vendor') {
+    sel.value = '__VENDOR_SUMMARY__';
+  } else if (partyId) {
+    sel.value = partyId;
+  }
+  renderStatement();
+}
+
+function prefillSaleForm(params) {
+  switchPage('sales');
+  setSalesTab('sales');
+  if (params.partyId) selectDropdownItem('salShop', params.partyId);
+  if (params.trays > 0) document.getElementById('salTrays').value = params.trays;
+  if (params.rate > 0) document.getElementById('salRate').value = params.rate;
+  else if (state.todaysRate > 0) document.getElementById('salRate').value = state.todaysRate;
+  calcSalesTotal();
+  if (params.paymentMode) selectMode('sal', params.paymentMode);
+  if (params.amount > 0 && params.paymentMode && params.paymentMode !== 'Credit') {
+    document.getElementById('salPaidNow').value = params.amount;
+    uiState.salPaidEditedManually = true;
+  }
+  showToast('Sale form pre-filled — verify and tap Save!');
+}
+
+function prefillPurchaseForm(params) {
+  switchPage('purchase');
+  setPurchaseTab('purchase');
+  if (params.partyId) selectDropdownItem('purVendor', params.partyId);
+  if (params.trays > 0) document.getElementById('purTrays').value = params.trays;
+  if (params.rate > 0) document.getElementById('purMarketRate').value = params.rate;
+  else if (state.todaysRate > 0) document.getElementById('purMarketRate').value = state.todaysRate;
+  calcPurchaseTotal();
+  if (params.paymentMode) selectMode('pur', params.paymentMode);
+  if (params.amount > 0 && params.paymentMode && params.paymentMode !== 'Credit') {
+    document.getElementById('purPaidNow').value = params.amount;
+    uiState.purPaidEditedManually = true;
+  }
+  showToast('Purchase form pre-filled — verify and tap Save!');
+}
+
+function prefillShopPaymentForm(params) {
+  switchPage('sales');
+  setSalesTab('payment');
+  if (params.partyId) selectDropdownItem('spayShop', params.partyId);
+  if (params.amount > 0) document.getElementById('spayAmount').value = params.amount;
+  if (params.paymentMode && params.paymentMode !== 'Credit') selectMode('spay', params.paymentMode);
+  if (params.notes) document.getElementById('spayNotes').value = params.notes;
+  showToast('Shop payment pre-filled — verify and tap Save!');
+}
+
+function prefillVendorPaymentForm(params) {
+  switchPage('purchase');
+  setPurchaseTab('payment');
+  if (params.partyId) selectDropdownItem('vpayVendor', params.partyId);
+  if (params.amount > 0) document.getElementById('vpayAmount').value = params.amount;
+  if (params.paymentMode && params.paymentMode !== 'Credit') selectMode('vpay', params.paymentMode);
+  if (params.notes) document.getElementById('vpayNotes').value = params.notes;
+  showToast('Vendor payment pre-filled — verify and tap Save!');
+}
+
+function prefillExpenseForm(params) {
+  openExpenseModal();
+  if (params.amount > 0) document.getElementById('expAmount').value = params.amount;
+  if (params.category) {
+    const matchCat = state.categories.find(c => c.toLowerCase().includes(params.category.toLowerCase()));
+    if (matchCat) document.getElementById('expCategory').value = matchCat;
+  }
+  if (params.paymentMode && params.paymentMode !== 'Credit') selectMode('exp', params.paymentMode);
+  if (params.notes) document.getElementById('expNotes').value = params.notes;
+  showToast('Expense pre-filled — verify and tap Save!');
+}
+
+function tryLocalCommand(rawQuery) {
+  const q = rawQuery.trim();
+  const lower = q.toLowerCase();
+
+  if (/^(open\s+)?(day\s*book|daybook|profit\s+report)$/.test(lower)) {
+    openPartyStatementShortcut('daybook', '');
+    closeAiResultCard();
+    return true;
+  }
+  if (/^(open\s+)?(shop\s+)?outstanding(\s+summary|\s+report)?$/.test(lower)) {
+    openPartyStatementShortcut('shop', '', 'outstanding');
+    closeAiResultCard();
+    return true;
+  }
+  if (/^(open\s+)?vendor\s+(balance|outstanding|summary|report)$/.test(lower)) {
+    openPartyStatementShortcut('vendor', '', 'vendor_summary');
+    closeAiResultCard();
+    return true;
+  }
+  if (/^(open\s+)?(company\s+)?profile$/.test(lower)) {
+    switchPage('profile');
+    closeAiResultCard();
+    return true;
+  }
+  if (/^(scan|photo|upload\s+photo|bulk\s+scan)/.test(lower)) {
+    openBulkPhotoPicker();
+    closeAiResultCard();
+    return true;
+  }
+
+  if (/^(stock|trays(\s+left)?|how\s+many\s+trays|closing\s+stock)\??$/.test(lower)) {
+    const today = todayStr();
+    const stk = getStockSummary(today, today);
+    showAiResult('local',
+      `<strong>Stock on Hand: ${stk.closing} Trays</strong> (Valued at ${fmtINR(stk.closeValue)} @ ₹${stk.closeRate}/tray)<br>` +
+      `<span style="color:var(--text-muted);">Open: ${stk.opening} | In: +${stk.purchased} | Out: −${stk.sold}</span>`,
+      [{ label: 'Open Day Book', onClick: () => openPartyStatementShortcut('daybook', '') }]
+    );
+    return true;
+  }
+
+  if (/^(today|today'?s?)(\s+summary|\s+sales|\s+profit|\s+report)?\??$/.test(lower)) {
+    const today = todayStr();
+    const txs = state.transactions.filter(t => !isDeletedTx(t) && t.date === today);
+    let sales = 0, traysSold = 0, purchases = 0, expenses = 0, coll = 0;
+    txs.forEach(t => {
+      const amt = Number(t.amount) || 0;
+      if (t.type === 'SALE') { sales += amt; traysSold += Number(t.trays) || 0; coll += getEffectivePaid(t); }
+      else if (t.type === 'SHOP_PAYMENT') { coll += amt; }
+      else if (t.type === 'PURCHASE') { purchases += amt; }
+      else if (t.type === 'EXPENSE') { expenses += amt; }
+    });
+    const stk = getStockSummary(today, today);
+    const netProfit = Math.round(((sales + stk.closeValue) - (stk.openValue + purchases) - expenses) * 100) / 100;
+    showAiResult('local',
+      `<strong>Today (${fmtDateDMY(today)}):</strong><br>` +
+      `Sales: <strong>${fmtINR(sales)}</strong> (${traysSold} Tr) • Collection: <strong>${fmtINR(coll)}</strong><br>` +
+      `Purchases: ${fmtINR(purchases)} • Expenses: ${fmtINR(expenses)} • Net Profit: <strong>${fmtINR(netProfit)}</strong>`,
+      [{ label: 'View Day Book', onClick: () => openPartyStatementShortcut('daybook', '') }]
+    );
+    return true;
+  }
+
+  if (/^(necc|today'?s?\s+)?rate\??$/.test(lower)) {
+    showAiResult('local',
+      `<strong>Today's Tray Rate: ${fmtINR(state.todaysRate || 0)} / tray</strong><br>` +
+      `<span style="color:var(--text-muted);">${escapeHtml(state.rateSourceLabel || state.neccZone || 'Manual')}</span>`,
+      [{ label: '↻ Refresh NECC', onClick: () => refreshNeccRate(true) }]
+    );
+    return true;
+  }
+
+  if (/^(total\s+)?(receivable|receivables|shop\s+due|shops\s+due)\??$/.test(lower)) {
+    let total = 0, count = 0;
+    state.shops.filter(s => !isDeletedTx(s)).forEach(s => {
+      const b = getShopBalance(s.id);
+      if (b > 0) { total += b; count++; }
+    });
+    showAiResult('local',
+      `<strong>Total Shop Receivables: ${fmtINR(total)}</strong> across ${count} shop(s).`,
+      [{ label: 'Shop Outstanding Summary', onClick: () => openPartyStatementShortcut('shop', '', 'outstanding') }]
+    );
+    return true;
+  }
+
+  if (/^(total\s+)?(payable|payables|vendor\s+due|vendors\s+due)\??$/.test(lower)) {
+    let total = 0, count = 0;
+    state.vendors.filter(v => !isDeletedTx(v)).forEach(v => {
+      const b = getVendorBalance(v.id);
+      if (b > 0) { total += b; count++; }
+    });
+    showAiResult('local',
+      `<strong>Total Vendor Payables: ${fmtINR(total)}</strong> across ${count} vendor(s).`,
+      [{ label: 'Vendor Balance Summary', onClick: () => openPartyStatementShortcut('vendor', '', 'vendor_summary') }]
+    );
+    return true;
+  }
+
+  const expMatch = lower.match(/^(?:add\s+)?expense\s+(?:rs\.?\s*|₹\s*)?(\d+(?:\.\d+)?)\s*(.*)$/i);
+  if (expMatch) {
+    const amt = parseFloat(expMatch[1]) || 0;
+    const rest = expMatch[2] || '';
+    const mode = detectModeInText(rest) || 'Cash';
+    const cat = state.categories.find(c => rest.toLowerCase().includes(c.toLowerCase().split(' ')[0])) || '';
+    prefillExpenseForm({ amount: amt, category: cat, paymentMode: mode, notes: rest.trim() });
+    closeAiResultCard();
+    return true;
+  }
+
+  if (/^(?:add\s+)?(?:sale|sell|bill)\b/i.test(lower)) {
+    const shop = findBestParty(state.shops, lower);
+    const traysM = lower.match(/(\d+(?:\.\d+)?)\s*(?:trays?|tr\b)/i) || lower.match(/(?:sale|sell|bill)\s+(\d+(?:\.\d+)?)\b/i);
+    const rateM = lower.match(/(?:@|rate|at)\s*(?:rs\.?\s*|₹\s*)?(\d+(?:\.\d+)?)/i);
+    const mode = detectModeInText(lower) || 'Credit';
+    if (shop || traysM) {
+      prefillSaleForm({
+        partyId: shop ? shop.id : '',
+        trays: traysM ? parseFloat(traysM[1]) : 0,
+        rate: rateM ? parseFloat(rateM[1]) : 0,
+        paymentMode: mode
+      });
+      closeAiResultCard();
+      return true;
+    }
+  }
+
+  if (/^(?:add\s+)?(?:purchase|buy|bought)\b/i.test(lower)) {
+    const vendor = findBestParty(state.vendors, lower);
+    const traysM = lower.match(/(\d+(?:\.\d+)?)\s*(?:trays?|tr\b)/i) || lower.match(/(?:purchase|buy|bought)\s+(\d+(?:\.\d+)?)\b/i);
+    const rateM = lower.match(/(?:@|rate|at)\s*(?:rs\.?\s*|₹\s*)?(\d+(?:\.\d+)?)/i);
+    const mode = detectModeInText(lower) || 'Credit';
+    if (vendor || traysM) {
+      prefillPurchaseForm({
+        partyId: vendor ? vendor.id : '',
+        trays: traysM ? parseFloat(traysM[1]) : 0,
+        rate: rateM ? parseFloat(rateM[1]) : 0,
+        paymentMode: mode
+      });
+      closeAiResultCard();
+      return true;
+    }
+  }
+
+  if (/^(?:received|collect|collection|got)\b/i.test(lower)) {
+    const shop = findBestParty(state.shops, lower);
+    const amtM = lower.match(/(?:rs\.?\s*|₹\s*)?(\d+(?:\.\d+)?)/i);
+    const mode = detectModeInText(lower) || 'Cash';
+    if (shop && amtM) {
+      prefillShopPaymentForm({ partyId: shop.id, amount: parseFloat(amtM[1]), paymentMode: mode });
+      closeAiResultCard();
+      return true;
+    }
+  }
+
+  if (/^(?:paid|pay)\b/i.test(lower)) {
+    const vendor = findBestParty(state.vendors, lower);
+    const amtM = lower.match(/(?:rs\.?\s*|₹\s*)?(\d+(?:\.\d+)?)/i);
+    const mode = detectModeInText(lower) || 'Cash';
+    if (vendor && amtM) {
+      prefillVendorPaymentForm({ partyId: vendor.id, amount: parseFloat(amtM[1]), paymentMode: mode });
+      closeAiResultCard();
+      return true;
+    }
+  }
+
+  if (/\b(due|balance|owes|outstanding|ledger|statement|payable)\b/i.test(lower)) {
+    const shop = findBestParty(state.shops, lower);
+    if (shop) {
+      const bal = getShopBalance(shop.id);
+      const label = bal > 0 ? `Outstanding Due: <strong>${fmtINR(bal)}</strong>` : (bal < 0 ? `Advance Credit: <strong>${fmtINR(Math.abs(bal))}</strong>` : '<strong>Settled (₹0)</strong>');
+      showAiResult('local',
+        `<strong>${escapeHtml(shop.name)}</strong> — ${label}`,
+        [
+          { label: 'View Statement', onClick: () => openPartyStatementShortcut('shop', shop.id) },
+          { label: '+ Record Payment', onClick: () => prefillShopPaymentForm({ partyId: shop.id, amount: bal > 0 ? bal : 0 }) }
+        ]
+      );
+      return true;
+    }
+    const vendor = findBestParty(state.vendors, lower);
+    if (vendor) {
+      const bal = getVendorBalance(vendor.id);
+      const label = bal > 0 ? `Payable Due: <strong>${fmtINR(bal)}</strong>` : (bal < 0 ? `Advance Paid: <strong>${fmtINR(Math.abs(bal))}</strong>` : '<strong>Settled (₹0)</strong>');
+      showAiResult('local',
+        `<strong>${escapeHtml(vendor.name)}</strong> — ${label}`,
+        [
+          { label: 'View Statement', onClick: () => openPartyStatementShortcut('vendor', vendor.id) },
+          { label: '+ Pay Vendor', onClick: () => prefillVendorPaymentForm({ partyId: vendor.id, amount: bal > 0 ? bal : 0 }) }
+        ]
+      );
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function buildCompactAiSummary() {
+  const today = todayStr();
+  const d7 = daysAgoStr(6);
+  const d30 = daysAgoStr(29);
+  const activeTx = state.transactions.filter(t => !isDeletedTx(t));
+
+  const sumPeriod = (from) => {
+    let sales = 0, salesTrays = 0, purchases = 0, purTrays = 0, expenses = 0, collection = 0;
+    activeTx.forEach(t => {
+      if (t.date < from || t.date > today) return;
+      const amt = Number(t.amount) || 0;
+      const tr = Number(t.trays) || 0;
+      if (t.type === 'SALE') { sales += amt; salesTrays += tr; collection += getEffectivePaid(t); }
+      else if (t.type === 'SHOP_PAYMENT') { collection += amt; }
+      else if (t.type === 'PURCHASE') { purchases += amt; purTrays += tr; }
+      else if (t.type === 'EXPENSE') { expenses += amt; }
+    });
+    const stk = getStockSummary(from, today);
+    const netProfit = Math.round(((sales + stk.closeValue) - (stk.openValue + purchases) - expenses) * 100) / 100;
+    return {
+      sales: Math.round(sales), salesTrays,
+      purchases: Math.round(purchases), purTrays,
+      expenses: Math.round(expenses),
+      collection: Math.round(collection),
+      netProfit
+    };
+  };
+
+  const shopStats = state.shops.filter(s => !isDeletedTx(s)).map(s => {
+    let trays30 = 0, sales30 = 0;
+    activeTx.forEach(t => {
+      if (t.type === 'SALE' && t.partyId === s.id && t.date >= d30) {
+        trays30 += Number(t.trays) || 0;
+        sales30 += Number(t.amount) || 0;
+      }
+    });
+    return { name: s.name, due: getShopBalance(s.id), trays30d: trays30, sales30d: Math.round(sales30) };
+  }).sort((a, b) => b.due - a.due).slice(0, 30);
+
+  const vendorStats = state.vendors.filter(v => !isDeletedTx(v)).map(v => {
+    let trays30 = 0, pur30 = 0;
+    activeTx.forEach(t => {
+      if (t.type === 'PURCHASE' && t.partyId === v.id && t.date >= d30) {
+        trays30 += Number(t.trays) || 0;
+        pur30 += Number(t.amount) || 0;
+      }
+    });
+    return { name: v.name, payable: getVendorBalance(v.id), trays30d: trays30, purchases30d: Math.round(pur30) };
+  }).sort((a, b) => b.payable - a.payable).slice(0, 20);
+
+  const expByCat30 = {};
+  activeTx.forEach(t => {
+    if (t.type === 'EXPENSE' && t.date >= d30) {
+      expByCat30[t.category] = Math.round((expByCat30[t.category] || 0) + (Number(t.amount) || 0));
+    }
+  });
+
+  const stkToday = getStockSummary(today, today);
+  return {
+    today,
+    todaysRate: state.todaysRate || 0,
+    stock: { opening: stkToday.opening, inToday: stkToday.purchased, outToday: stkToday.sold, closing: stkToday.closing, closeRate: stkToday.closeRate, closeValue: stkToday.closeValue },
+    todaySummary: sumPeriod(today),
+    last7Days: sumPeriod(d7),
+    last30Days: sumPeriod(d30),
+    shops: shopStats,
+    vendors: vendorStats,
+    expenses30dByCategory: expByCat30,
+    categories: state.categories
+  };
+}
+
+function executeAiAction(action, params) {
+  if (!action || action === 'none') return;
+  const p = params || {};
+  if (action === 'navigate' && p.page) {
+    switchPage(p.page);
+  } else if (action === 'open_statement') {
+    const tab = p.stmtTab || 'shop';
+    let partyId = '';
+    if (p.partyName) {
+      const found = tab === 'vendor'
+        ? findBestParty(state.vendors, p.partyName)
+        : findBestParty(state.shops, p.partyName);
+      if (found) partyId = found.id;
+    }
+    openPartyStatementShortcut(tab, partyId, p.reportMode || '');
+  } else if (action === 'prefill_sale') {
+    const shop = p.partyName ? findBestParty(state.shops, p.partyName) : null;
+    prefillSaleForm({ partyId: shop ? shop.id : '', trays: Number(p.trays) || 0, rate: Number(p.rate) || 0, paymentMode: p.paymentMode || 'Credit', amount: Number(p.amount) || 0 });
+  } else if (action === 'prefill_purchase') {
+    const vendor = p.partyName ? findBestParty(state.vendors, p.partyName) : null;
+    prefillPurchaseForm({ partyId: vendor ? vendor.id : '', trays: Number(p.trays) || 0, rate: Number(p.rate) || 0, paymentMode: p.paymentMode || 'Credit', amount: Number(p.amount) || 0 });
+  } else if (action === 'prefill_shop_payment') {
+    const shop = p.partyName ? findBestParty(state.shops, p.partyName) : null;
+    prefillShopPaymentForm({ partyId: shop ? shop.id : '', amount: Number(p.amount) || 0, paymentMode: p.paymentMode || 'Cash', notes: p.notes || '' });
+  } else if (action === 'prefill_vendor_payment') {
+    const vendor = p.partyName ? findBestParty(state.vendors, p.partyName) : null;
+    prefillVendorPaymentForm({ partyId: vendor ? vendor.id : '', amount: Number(p.amount) || 0, paymentMode: p.paymentMode || 'Cash', notes: p.notes || '' });
+  } else if (action === 'prefill_expense') {
+    prefillExpenseForm({ amount: Number(p.amount) || 0, category: p.category || '', paymentMode: p.paymentMode || 'Cash', notes: p.notes || '' });
+  }
+}
+
+async function runHybridCommand() {
+  const input = document.getElementById('aiCommandInput');
+  const query = (input.value || '').trim();
+  if (!query) return showToast('Type a question or command');
+
+  if (tryLocalCommand(query)) {
+    input.value = '';
+    return;
+  }
+
+  if (!navigator.onLine) {
+    showAiResult('local',
+      `You're offline. Instant local commands still work—try <strong>"stock"</strong>, <strong>"today profit"</strong>, <strong>"Shop1 due"</strong>, or <strong>"sell 10 trays to Shop1"</strong>.`
+    );
+    return;
+  }
+
+  showAiResult('cloud', `<span style="display:inline-flex;align-items:center;gap:8px;"><span class="inline-spinner"></span> Asking Gemini...</span>`);
+
+  try {
+    const url = state.scriptUrl || DEFAULT_SCRIPT_URL;
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'aiCommand',
+        query,
+        contextSummary: buildCompactAiSummary()
+      })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      input.value = '';
+      const actions = [];
+      if (data.action && data.action !== 'none') {
+        const actionLabels = {
+          navigate: 'Open Screen',
+          open_statement: 'Open Statement',
+          prefill_sale: 'Pre-fill Sale Form',
+          prefill_purchase: 'Pre-fill Purchase Form',
+          prefill_shop_payment: 'Pre-fill Shop Payment',
+          prefill_vendor_payment: 'Pre-fill Vendor Payment',
+          prefill_expense: 'Pre-fill Expense'
+        };
+        actions.push({
+          label: actionLabels[data.action] || 'Run Action',
+          onClick: () => executeAiAction(data.action, data.params)
+        });
+      }
+      showAiResult('cloud', escapeHtml(data.reply || 'Done.'), actions);
+    } else {
+      showAiResult('cloud', `<span style="color:var(--danger);">${escapeHtml(data.message || 'Gemini request failed')}</span>`);
+    }
+  } catch (e) {
+    showAiResult('cloud', `<span style="color:var(--danger);">Could not reach Apps Script backend. Ensure v7 Code.gs is deployed.</span>`);
+  }
+}
+
+/* =========================================================
+   PHOTO BULK-UPLOAD + REVIEW & ERROR-CORRECTION STAGING
+   ========================================================= */
+let bulkReviewRows = [];
+
+function openBulkPhotoPicker() {
+  if (!navigator.onLine) {
+    return showToast('Internet required to scan photos with Gemini Vision');
+  }
+  const inp = document.getElementById('bulkPhotoInput');
+  inp.value = '';
+  inp.click();
+}
+
+function closeBulkReviewModal() {
+  bulkReviewRows = [];
+  document.getElementById('bulkPhotoFull').classList.remove('open');
+  closeModal('bulkReviewModal');
+}
+
+function toggleBulkPhotoZoom() {
+  document.getElementById('bulkPhotoFull').classList.toggle('open');
+}
+
+function compressImageToJpegBase64(file, maxDim = 1400, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image'));
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        resolve({ dataUrl, base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleBulkPhotoSelected(inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+
+  document.getElementById('bulkScanLoading').style.display = 'block';
+  document.getElementById('bulkReviewContent').style.display = 'none';
+  document.getElementById('bulkScanLoadingText').textContent = 'Compressing & scanning sales sheet...';
+  openModal('bulkReviewModal');
+
+  try {
+    const compressed = await compressImageToJpegBase64(file, 1400, 0.82);
+    document.getElementById('bulkPhotoThumb').src = compressed.dataUrl;
+    document.getElementById('bulkPhotoFull').src = compressed.dataUrl;
+
+    const activeShops = state.shops.filter(s => !isDeletedTx(s));
+    const url = state.scriptUrl || DEFAULT_SCRIPT_URL;
+    const res = await fetch(url, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'aiScanPhoto',
+        imageBase64: compressed.base64,
+        mimeType: compressed.mimeType,
+        knownShops: activeShops.map(s => s.name),
+        defaultRate: state.todaysRate || 0,
+        defaultDate: todayStr()
+      })
+    });
+    const data = await res.json();
+    if (data.status !== 'ok') {
+      closeBulkReviewModal();
+      return showToast(data.message || 'Photo scan failed');
+    }
+
+    document.getElementById('bulkGlobalDate').value = data.sheetDate || todayStr();
+    document.getElementById('bulkGlobalRate').value = state.todaysRate || '';
+
+    const notesEl = document.getElementById('bulkScanNotes');
+    if (data.notes) {
+      notesEl.style.display = 'block';
+      notesEl.textContent = 'AI Note: ' + data.notes;
+    } else {
+      notesEl.style.display = 'none';
+    }
+
+    bulkReviewRows = (data.rows || []).map(r => {
+      const matched = findBestParty(state.shops, r.matchedShopName || r.rawShopName || '');
+      const trays = Math.max(0, Number(r.trays) || 0);
+      const rate = Math.max(0, Number(r.rate) || Number(state.todaysRate) || 0);
+      const roundOff = Math.max(0, Number(r.roundOff) || 0);
+      const net = Math.max(0, Math.round(((trays * rate) - roundOff) * 100) / 100);
+      const mode = ['Credit', 'Cash', 'UPI', 'Bank Transfer'].includes(r.paymentMode) ? r.paymentMode : 'Credit';
+      let paidAmount = mode === 'Credit' ? 0 : (Number(r.paidAmount) > 0 ? Math.min(net, Number(r.paidAmount)) : net);
+      return {
+        included: true,
+        rawShopName: String(r.rawShopName || '').trim(),
+        shopId: matched ? matched.id : '',
+        trays,
+        rate,
+        roundOff,
+        paymentMode: mode,
+        paidAmount,
+        confidence: r.confidence || 'medium',
+        note: String(r.note || '').trim()
+      };
+    });
+
+    if (bulkReviewRows.length === 0) {
+      addEmptyBulkRow(false);
+    }
+
+    document.getElementById('bulkScanLoading').style.display = 'none';
+    document.getElementById('bulkReviewContent').style.display = 'block';
+    renderBulkReviewRows();
+  } catch (e) {
+    closeBulkReviewModal();
+    showToast('Scan failed — check internet & v7 Code.gs deployment');
+  }
+}
+
+function addEmptyBulkRow(rerender = true) {
+  bulkReviewRows.push({
+    included: true,
+    rawShopName: '',
+    shopId: '',
+    trays: 0,
+    rate: Number(document.getElementById('bulkGlobalRate').value) || Number(state.todaysRate) || 0,
+    roundOff: 0,
+    paymentMode: 'Credit',
+    paidAmount: 0,
+    confidence: 'high',
+    note: ''
+  });
+  if (rerender) renderBulkReviewRows();
+}
+
+function applyBulkGlobalRate() {
+  const rate = parseFloat(document.getElementById('bulkGlobalRate').value) || 0;
+  if (rate <= 0) return showToast('Enter a valid rate > 0');
+  bulkReviewRows.forEach(r => {
+    r.rate = rate;
+    const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
+    if (r.paymentMode !== 'Credit' && r.paidAmount > net) r.paidAmount = net;
+  });
+  renderBulkReviewRows();
+  showToast(`Applied ${fmtINR(rate)}/tray to all rows`);
+}
+
+function updateBulkRowField(idx, field, val) {
+  const r = bulkReviewRows[idx];
+  if (!r) return;
+  if (field === 'included') {
+    r.included = !!val;
+  } else if (field === 'shopId') {
+    r.shopId = val;
+  } else if (field === 'trays' || field === 'rate' || field === 'roundOff') {
+    r[field] = Math.max(0, parseFloat(val) || 0);
+    const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
+    if (r.paymentMode !== 'Credit' && (!r.paidEdited || r.paidAmount > net)) {
+      r.paidAmount = net;
+    }
+  } else if (field === 'paymentMode') {
+    r.paymentMode = val;
+    r.paidEdited = false;
+    const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
+    r.paidAmount = val === 'Credit' ? 0 : net;
+  } else if (field === 'paidAmount') {
+    r.paidEdited = true;
+    r.paidAmount = Math.max(0, parseFloat(val) || 0);
+  }
+  renderBulkReviewRows();
+}
+
+function removeBulkRow(idx) {
+  bulkReviewRows.splice(idx, 1);
+  renderBulkReviewRows();
+}
+
+function quickCreateShopForBulkRow(idx) {
+  const r = bulkReviewRows[idx];
+  if (!r) return;
+  const proposed = (r.rawShopName || '').trim();
+  const name = prompt('Create new Shop name:', proposed);
+  if (!name || !name.trim()) return;
+  const clean = name.trim();
+  let existing = state.shops.find(s => !isDeletedTx(s) && s.name.toLowerCase() === clean.toLowerCase());
+  if (!existing) {
+    existing = {
+      id: genId('SHP'),
+      name: clean,
+      openingBalance: 0,
+      carryoverBalance: 0,
+      area: '',
+      route: '',
+      dirty: true,
+      deleted: false,
+      updatedAt: new Date().toISOString()
+    };
+    state.shops.push(existing);
+    saveState();
+    triggerImmediateSync();
+  }
+  r.shopId = existing.id;
+  bulkReviewRows.forEach(other => {
+    if (!other.shopId && other.rawShopName && other.rawShopName.toLowerCase() === proposed.toLowerCase()) {
+      other.shopId = existing.id;
+    }
+  });
+  renderBulkReviewRows();
+  showToast(`Shop "${existing.name}" added & matched!`);
+}
+
+function renderBulkReviewRows() {
+  const container = document.getElementById('bulkRowsContainer');
+  const activeShops = state.shops.filter(s => !isDeletedTx(s));
+
+  let includedCount = 0;
+  let warnCount = 0;
+
+  container.innerHTML = bulkReviewRows.map((r, idx) => {
+    const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
+    const hasShopIssue = !r.shopId;
+    const hasNumIssue = r.trays <= 0 || r.rate <= 0 || net <= 0 || (r.paymentMode !== 'Credit' && (r.paidAmount <= 0 || r.paidAmount > net));
+    const needsCheck = r.included && (hasShopIssue || hasNumIssue || r.confidence === 'low');
+    if (r.included) includedCount++;
+    if (needsCheck) warnCount++;
+
+    const shopOpts = `<option value="">-- Select Shop --</option>` + activeShops.map(s =>
+      `<option value="${s.id}" ${s.id === r.shopId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+    ).join('');
+
+    const isPart = r.paymentMode !== 'Credit' && r.paidAmount > 0 && r.paidAmount < net;
+
+    return `
+      <div class="bulk-row-card ${needsCheck ? 'needs-check' : ''} ${!r.included ? 'excluded' : ''}">
+        <div class="bulk-row-top">
+          <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;cursor:pointer;">
+            <input type="checkbox" ${r.included ? 'checked' : ''} onchange="updateBulkRowField(${idx}, 'included', this.checked)" />
+            <span>Row #${idx + 1}</span>
+            ${needsCheck ? '<span class="badge badge-pay">Check</span>' : '<span class="badge badge-sale">OK</span>'}
+            ${isPart ? '<span class="badge badge-part">Part</span>' : ''}
+          </label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:13.5px;color:var(--primary);">${fmtINR(net)}</strong>
+            <button type="button" style="border:none;background:var(--danger-bg);color:var(--danger);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer;" onclick="removeBulkRow(${idx})">✕</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:7px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span class="bulk-mini-label" style="margin:0;">Shop ${r.rawShopName ? `(Sheet: "${escapeHtml(r.rawShopName)}")` : ''}</span>
+            ${hasShopIssue ? `<button type="button" class="inline-link-btn" style="font-size:11px;" onclick="quickCreateShopForBulkRow(${idx})">+ Create Shop</button>` : ''}
+          </div>
+          <select class="bulk-mini-input" onchange="updateBulkRowField(${idx}, 'shopId', this.value)">${shopOpts}</select>
+        </div>
+
+        <div class="bulk-mini-grid">
+          <div>
+            <span class="bulk-mini-label">Trays</span>
+            <input type="number" class="bulk-mini-input" value="${r.trays || ''}" step="1" onchange="updateBulkRowField(${idx}, 'trays', this.value)" />
+          </div>
+          <div>
+            <span class="bulk-mini-label">Rate (₹)</span>
+            <input type="number" class="bulk-mini-input" value="${r.rate || ''}" step="0.5" onchange="updateBulkRowField(${idx}, 'rate', this.value)" />
+          </div>
+          <div>
+            <span class="bulk-mini-label">Round Off</span>
+            <input type="number" class="bulk-mini-input" value="${r.roundOff || ''}" step="1" onchange="updateBulkRowField(${idx}, 'roundOff', this.value)" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <span class="bulk-mini-label">Mode</span>
+            <select class="bulk-mini-input" onchange="updateBulkRowField(${idx}, 'paymentMode', this.value)">
+              <option value="Credit" ${r.paymentMode==='Credit'?'selected':''}>Credit</option>
+              <option value="Cash" ${r.paymentMode==='Cash'?'selected':''}>Cash</option>
+              <option value="UPI" ${r.paymentMode==='UPI'?'selected':''}>UPI</option>
+              <option value="Bank Transfer" ${r.paymentMode==='Bank Transfer'?'selected':''}>Bank Transfer</option>
+            </select>
+          </div>
+          <div>
+            <span class="bulk-mini-label">Amount Received</span>
+            <input type="number" class="bulk-mini-input" value="${r.paymentMode==='Credit' ? '' : r.paidAmount}" ${r.paymentMode==='Credit' ? 'disabled placeholder="Credit"' : ''} step="1" onchange="updateBulkRowField(${idx}, 'paidAmount', this.value)" />
+          </div>
+        </div>
+        ${r.note ? `<div style="font-size:10.5px;color:#B45309;font-weight:700;margin-top:5px;">Note: ${escapeHtml(r.note)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('bulkReviewSummary').textContent =
+    `${bulkReviewRows.length} row(s) • ${includedCount} selected` + (warnCount > 0 ? ` • ${warnCount} need attention` : ' • All valid');
+  document.getElementById('bulkCommitBtn').textContent = `Save ${includedCount} Verified Sale${includedCount === 1 ? '' : 's'}`;
+}
+
+function commitBulkSales() {
+  const date = document.getElementById('bulkGlobalDate').value || todayStr();
+  const toSave = bulkReviewRows.filter(r => r.included);
+  if (toSave.length === 0) return showToast('Select at least 1 row to save');
+
+  for (let i = 0; i < toSave.length; i++) {
+    const r = toSave[i];
+    const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
+    if (!r.shopId) return showToast(`Row has no matched Shop — select or create Shop first`);
+    if (r.trays <= 0 || r.rate <= 0 || net <= 0) return showToast(`Check Trays & Rate (> 0) on all selected rows`);
+    if (r.paymentMode !== 'Credit' && (r.paidAmount <= 0 || r.paidAmount > net)) {
+      return showToast(`Check Amount Received on non-Credit rows (must be 1 to ${net})`);
+    }
+  }
+
+  toSave.forEach(r => {
+    const shop = state.shops.find(s => s.id === r.shopId);
+    const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
+    const isPart = r.paymentMode !== 'Credit' && r.paidAmount > 0 && r.paidAmount < net;
+    state.transactions.push({
+      id: getNextInvoiceId(),
+      date,
+      type: 'SALE',
+      partyId: shop.id,
+      partyName: shop.name,
+      trays: r.trays,
+      marketRate: 0,
+      commission: 0,
+      rate: r.rate,
+      roundOff: r.roundOff,
+      amount: net,
+      paymentMode: isPart ? 'Part Payment' : r.paymentMode,
+      paidAmount: r.paymentMode === 'Credit' ? 0 : r.paidAmount,
+      paidMode: r.paymentMode === 'Credit' ? '' : r.paymentMode,
+      category: '',
+      notes: '',
+      linkId: '',
+      dirty: true,
+      deleted: false,
+      updatedAt: new Date().toISOString()
+    });
+  });
+
+  saveState();
+  triggerImmediateSync();
+  closeBulkReviewModal();
+  renderDashboard();
+  if (document.getElementById('page-statements').classList.contains('active')) renderStatement();
+  showToast(`✅ Saved ${toSave.length} sales & syncing!`);
+}
+
 /* =========================================================
    INITIALIZATION
    ========================================================= */
 window.addEventListener('online', () => {
   updateSyncBadge();
   checkAutoNeccRate();
-  checkHourlyAutoSync();
+  syncNow(false);
 });
 window.addEventListener('offline', updateSyncBadge);
 
@@ -5075,7 +6477,7 @@ document.addEventListener('keydown', (e) => {
   runDaily90DayMaintenance();
   checkAutoNeccRate();
   checkHourlyAutoSync();
-  setInterval(checkHourlyAutoSync, 5 * 60 * 1000);
+  setInterval(checkHourlyAutoSync, 2 * 60 * 1000);
 })();
 </script>
 </body>
