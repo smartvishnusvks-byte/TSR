@@ -1499,10 +1499,11 @@
         </div>
       </div>
 
-      <!-- HYBRID AI COMMAND BAR (LOCAL INSTANT + GEMINI FALLBACK + PHOTO SCAN) -->
+      <!-- HYBRID AI COMMAND BAR (LOCAL INSTANT + VOICE + GEMINI + PHOTO SCAN) -->
       <div class="ai-command-wrap">
         <div class="ai-command-row">
           <input type="text" id="aiCommandInput" class="ai-input" placeholder="Ask or command... e.g. 'Shop1 due', 'Sell 10 trays Shop1'" onkeydown="if(event.key==='Enter'){event.preventDefault();runHybridCommand();}" />
+          <button type="button" id="aiMicBtn" class="ai-icon-btn" title="Voice Command" onclick="startAiVoiceInput()">🎤</button>
           <button type="button" class="ai-icon-btn" title="Scan Sales Sheet Photo" onclick="openBulkPhotoPicker()">📷</button>
           <button type="button" class="ai-icon-btn send" title="Run Command / Ask AI" onclick="runHybridCommand()">✨</button>
         </div>
@@ -1517,9 +1518,8 @@
         </div>
       </div>
 
-      <!-- ALL UNIFORM WHITE QUICK ACTION PILLS -->
+      <!-- QUICK ACTION PILLS (SCAN BUTTON MOVED EXCLUSIVELY TO COMMAND BAR CAMERA ICON) -->
       <div class="quick-pills">
-        <button class="chip-btn primary" onclick="openBulkPhotoPicker()">📷 Scan Sales Sheet</button>
         <button class="chip-btn" onclick="openExpenseModal()">+ Add Expense</button>
         <button class="chip-btn" onclick="switchPage('sales')">+ New Sale</button>
         <button class="chip-btn" onclick="switchPage('purchase')">+ New Purchase</button>
@@ -2130,7 +2130,7 @@
     </div>
 
     <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">APP & SECURITY</div>
-    <button class="drawer-item" onclick="checkForAppUpdate()"><span>↻ Check for App Update</span><span>v7.3</span></button>
+    <button class="drawer-item" onclick="checkForAppUpdate()"><span>↻ Check for App Update</span><span>v7.4</span></button>
     <button class="drawer-item" onclick="closeDrawer(); openPinSettingsModal()"><span>🔐 Change PIN / Fingerprint</span><span>›</span></button>
     <button class="drawer-item" onclick="closeDrawer(); lockApp()" style="color:var(--danger);"><span>🔒 Lock App Now</span><span>→</span></button>
   </aside>
@@ -2324,6 +2324,31 @@
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button type="button" class="btn-danger" style="flex:1;" onclick="deleteTransaction()">🗑 Delete</button>
         <button type="button" class="btn-primary" style="flex:2;margin-top:0;" onclick="updateTransaction()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CROP & ROTATE SALES SHEET PHOTO -->
+  <div id="photoCropModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-head">
+        <h3>✂️ Crop & Rotate Sheet</h3>
+        <button class="close-btn" onclick="closePhotoCropModal()">✕</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;">
+        Drag on the image to select the table area, or tap <strong>Scan Full</strong> to skip cropping.
+      </div>
+      <div style="position:relative;background:#0B1220;border-radius:14px;overflow:hidden;display:flex;justify-content:center;align-items:center;touch-action:none;max-height:54vh;">
+        <canvas id="photoCropCanvas" style="max-width:100%;max-height:54vh;display:block;cursor:crosshair;"></canvas>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" style="flex:1;padding:9px 8px;font-size:12px;" onclick="rotateCropImage(-90)">↺ Rotate L</button>
+        <button type="button" class="btn-secondary" style="flex:1;padding:9px 8px;font-size:12px;" onclick="rotateCropImage(90)">↻ Rotate R</button>
+        <button type="button" class="btn-secondary" style="flex:1;padding:9px 8px;font-size:12px;" onclick="resetCropSelection()">Reset Box</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button type="button" class="btn-secondary" style="flex:1;" onclick="submitCroppedSheetPhoto(false)">Scan Full</button>
+        <button type="button" class="btn-primary" style="flex:2;margin-top:0;" onclick="submitCroppedSheetPhoto(true)">Crop & Scan ✨</button>
       </div>
     </div>
   </div>
@@ -2982,14 +3007,16 @@ function getVendorBalance(vendorId, upToDate = null, excludeTxId = null) {
   return Math.round(bal * 100) / 100;
 }
 
-function getShopBalance(shopId, upToDate = null, excludeTxId = null) {
+function getShopBalance(shopId, upToDate = null, excludeTxId = null, inclusiveDate = false) {
   const s = state.shops.find(x => x.id === shopId && !isDeletedTx(x));
   if (!s) return 0;
   let bal = (Number(s.openingBalance) || 0) + (Number(s.carryoverBalance) || 0);
   state.transactions.forEach(tx => {
     if (isDeletedTx(tx) || tx.partyId !== shopId) return;
     if (excludeTxId && tx.id === excludeTxId) return;
-    if (upToDate && tx.date >= upToDate) return;
+    if (upToDate) {
+      if (inclusiveDate ? (tx.date > upToDate) : (tx.date >= upToDate)) return;
+    }
     if (tx.type === 'SALE') {
       bal += getUnpaidDelta(tx);
     } else if (tx.type === 'SHOP_PAYMENT') {
@@ -4051,7 +4078,7 @@ async function generateSalesInvoicePDF(tx) {
   doc.text(wordsLines, marginX, cursorY);
   cursorY += (wordsLines.length * 3.8) + 4;
 
-  const prevDue = getShopBalance(tx.partyId, null, tx.id);
+  const prevDue = getShopBalance(tx.partyId, tx.date || null, tx.id, true);
   const closingBalance = Math.round((prevDue + rawBillDiff) * 100) / 100;
 
   if (closingBalance > 0) {
@@ -4590,23 +4617,16 @@ function removeCategory(idx) {
 }
 
 /* EDIT / DELETE TRANSACTION (LIVE TOTAL PREVIEW IN ALL EDIT POPUPS) */
-function renderEditPaymentModeField(currentMode, paidMode = '') {
-  if (currentMode === 'Credit') {
-    return `
-      <div class="form-group">
-        <label class="form-label">Payment Mode (Locked)</label>
-        <select id="etxMode" class="input-ctrl" disabled>
-          <option value="Credit" selected>Credit (Locked)</option>
-        </select>
-        <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">Credit entries cannot be switched directly. Record a payment or delete & re-enter.</div>
-      </div>
-    `;
-  }
-  const activeSettlementMode = currentMode === 'Part Payment' ? (paidMode || 'Cash') : currentMode;
+function renderEditPaymentModeField(currentMode, paidMode = '', allowCreditOption = false, txType = '') {
+  const activeSettlementMode = currentMode === 'Credit'
+    ? 'Credit'
+    : (currentMode === 'Part Payment' ? (paidMode || 'Cash') : currentMode);
+  const onChangeAttr = allowCreditOption ? ` onchange="onEditTxModeChange('${txType}')"` : '';
   return `
     <div class="form-group">
       <label class="form-label">Payment Mode</label>
-      <select id="etxMode" class="input-ctrl">
+      <select id="etxMode" class="input-ctrl"${onChangeAttr}>
+        ${allowCreditOption ? `<option value="Credit" ${activeSettlementMode==='Credit'?'selected':''}>Credit</option>` : ''}
         <option value="Cash" ${activeSettlementMode==='Cash'?'selected':''}>Cash</option>
         <option value="UPI" ${activeSettlementMode==='UPI'?'selected':''}>UPI</option>
         <option value="Bank Transfer" ${activeSettlementMode==='Bank Transfer'?'selected':''}>Bank Transfer</option>
@@ -4615,7 +4635,34 @@ function renderEditPaymentModeField(currentMode, paidMode = '') {
   `;
 }
 
-function recalcEditPopupTotal(txType, isCredit) {
+function onEditTxModeChange(txType) {
+  const modeEl = document.getElementById('etxMode');
+  const paidWrap = document.getElementById('etxPaidAmtWrap');
+  const paidInput = document.getElementById('etxPaidAmt');
+  const dueWrap = document.getElementById('etxBalanceDueWrap');
+  if (!modeEl) return;
+
+  const isCreditNow = modeEl.value === 'Credit';
+  const billTotal = recalcEditPopupTotal(txType);
+
+  if (paidWrap && paidInput) {
+    if (isCreditNow) {
+      paidInput.value = '';
+      paidWrap.style.display = 'none';
+    } else {
+      paidWrap.style.display = 'block';
+      if (!paidInput.value || parseFloat(paidInput.value) <= 0) {
+        paidInput.value = billTotal;
+      }
+    }
+  }
+  if (dueWrap) {
+    dueWrap.style.display = isCreditNow ? 'none' : 'flex';
+  }
+  recalcEditPopupTotal(txType);
+}
+
+function recalcEditPopupTotal(txType) {
   let billTotal = 0;
   if (txType === 'PURCHASE') {
     const mr = parseFloat(document.getElementById('etxMarketRate').value) || 0;
@@ -4637,10 +4684,12 @@ function recalcEditPopupTotal(txType, isCredit) {
   const totEl = document.getElementById('etxTotalDisplay');
   if (totEl) totEl.textContent = fmtINR(billTotal);
 
+  const modeEl = document.getElementById('etxMode');
+  const isCreditNow = modeEl ? modeEl.value === 'Credit' : false;
   const paidInput = document.getElementById('etxPaidAmt');
   const dueEl = document.getElementById('etxBalanceDueDisplay');
   if (paidInput && dueEl) {
-    const paidVal = isCredit ? 0 : (parseFloat(paidInput.value) || 0);
+    const paidVal = isCreditNow ? 0 : (parseFloat(paidInput.value) || 0);
     const dueVal = Math.max(0, Math.round((billTotal - paidVal) * 100) / 100);
     dueEl.textContent = fmtINR(dueVal);
   }
@@ -4675,38 +4724,44 @@ function openEditTx(id) {
   if (tx.type === 'PURCHASE') {
     dyn.innerHTML = `
       <div class="row-2">
-        <div class="form-group"><label class="form-label">Market Rate</label><input type="number" id="etxMarketRate" class="input-ctrl" value="${tx.marketRate}" step="0.5" oninput="recalcEditPopupTotal('PURCHASE', ${isCredit})"/></div>
-        <div class="form-group"><label class="form-label">Commission</label><input type="number" id="etxComm" class="input-ctrl" value="${tx.commission}" step="0.5" oninput="recalcEditPopupTotal('PURCHASE', ${isCredit})"/></div>
+        <div class="form-group"><label class="form-label">Market Rate</label><input type="number" id="etxMarketRate" class="input-ctrl" value="${tx.marketRate}" step="0.5" oninput="recalcEditPopupTotal('PURCHASE')"/></div>
+        <div class="form-group"><label class="form-label">Commission</label><input type="number" id="etxComm" class="input-ctrl" value="${tx.commission}" step="0.5" oninput="recalcEditPopupTotal('PURCHASE')"/></div>
       </div>
-      <div class="form-group"><label class="form-label">Trays</label><input type="number" id="etxTrays" class="input-ctrl" value="${tx.trays}" oninput="recalcEditPopupTotal('PURCHASE', ${isCredit})"/></div>
+      <div class="form-group"><label class="form-label">Trays</label><input type="number" id="etxTrays" class="input-ctrl" value="${tx.trays}" oninput="recalcEditPopupTotal('PURCHASE')"/></div>
       <div class="calc-box" style="margin:10px 0;">
         <div class="calc-formula" id="etxFormulaPreview">Purchase Rate ${fmtINR(tx.rate)}</div>
         <div class="calc-total-row">
           <span class="calc-total-label">Total Purchase Bill</span>
           <span class="calc-total-val" id="etxTotalDisplay">${fmtINR(tx.amount)}</span>
         </div>
-        ${!isCredit ? `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#B45309;margin-top:6px;padding-top:6px;border-top:1px solid #CBE3FC;"><span>Balance Due:</span><span id="etxBalanceDueDisplay">${fmtINR(getUnpaidDelta(tx))}</span></div>` : ''}
+        <div id="etxBalanceDueWrap" style="display:${isCredit ? 'none' : 'flex'};justify-content:space-between;font-size:12px;font-weight:700;color:#B45309;margin-top:6px;padding-top:6px;border-top:1px solid #CBE3FC;"><span>Balance Due:</span><span id="etxBalanceDueDisplay">${fmtINR(Math.max(0, getUnpaidDelta(tx)))}</span></div>
       </div>
-      ${renderEditPaymentModeField(tx.paymentMode, tx.paidMode)}
-      ${!isCredit ? `<div class="form-group"><label class="form-label">Amount Paid (₹ - Edit for Part Payment)</label><input type="number" id="etxPaidAmt" class="input-ctrl" value="${curPaid}" step="1" oninput="recalcEditPopupTotal('PURCHASE', false)"/></div>` : ''}
+      ${renderEditPaymentModeField(tx.paymentMode, tx.paidMode, true, 'PURCHASE')}
+      <div id="etxPaidAmtWrap" class="form-group" style="display:${isCredit ? 'none' : 'block'};">
+        <label class="form-label">Amount Paid (₹ - Edit for Part Payment)</label>
+        <input type="number" id="etxPaidAmt" class="input-ctrl" value="${isCredit ? '' : curPaid}" step="1" oninput="recalcEditPopupTotal('PURCHASE')"/>
+      </div>
     `;
   } else if (tx.type === 'SALE') {
     dyn.innerHTML = `
       <div class="row-2">
-        <div class="form-group"><label class="form-label">Trays</label><input type="number" id="etxTrays" class="input-ctrl" value="${tx.trays}" oninput="recalcEditPopupTotal('SALE', ${isCredit})"/></div>
-        <div class="form-group"><label class="form-label">Rate</label><input type="number" id="etxRate" class="input-ctrl" value="${tx.rate}" step="0.5" oninput="recalcEditPopupTotal('SALE', ${isCredit})"/></div>
+        <div class="form-group"><label class="form-label">Trays</label><input type="number" id="etxTrays" class="input-ctrl" value="${tx.trays}" oninput="recalcEditPopupTotal('SALE')"/></div>
+        <div class="form-group"><label class="form-label">Rate</label><input type="number" id="etxRate" class="input-ctrl" value="${tx.rate}" step="0.5" oninput="recalcEditPopupTotal('SALE')"/></div>
       </div>
-      <div class="form-group"><label class="form-label">Round Off (Subtracted)</label><input type="number" id="etxRoundOff" class="input-ctrl" value="${tx.roundOff || 0}" oninput="recalcEditPopupTotal('SALE', ${isCredit})"/></div>
+      <div class="form-group"><label class="form-label">Round Off (Subtracted)</label><input type="number" id="etxRoundOff" class="input-ctrl" value="${tx.roundOff || 0}" oninput="recalcEditPopupTotal('SALE')"/></div>
       <div class="calc-box" style="margin:10px 0;">
         <div class="calc-formula" id="etxFormulaPreview">(${tx.trays} Trays × ₹${tx.rate}) − ₹${tx.roundOff || 0} Round Off</div>
         <div class="calc-total-row">
           <span class="calc-total-label">Net Sales Bill</span>
           <span class="calc-total-val" id="etxTotalDisplay">${fmtINR(tx.amount)}</span>
         </div>
-        ${!isCredit ? `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#B45309;margin-top:6px;padding-top:6px;border-top:1px solid #CBE3FC;"><span>Balance Due:</span><span id="etxBalanceDueDisplay">${fmtINR(getUnpaidDelta(tx))}</span></div>` : ''}
+        <div id="etxBalanceDueWrap" style="display:${isCredit ? 'none' : 'flex'};justify-content:space-between;font-size:12px;font-weight:700;color:#B45309;margin-top:6px;padding-top:6px;border-top:1px solid #CBE3FC;"><span>Balance Due:</span><span id="etxBalanceDueDisplay">${fmtINR(Math.max(0, getUnpaidDelta(tx)))}</span></div>
       </div>
-      ${renderEditPaymentModeField(tx.paymentMode, tx.paidMode)}
-      ${!isCredit ? `<div class="form-group"><label class="form-label">Amount Received (₹ - Edit for Part Payment)</label><input type="number" id="etxPaidAmt" class="input-ctrl" value="${curPaid}" step="1" oninput="recalcEditPopupTotal('SALE', false)"/></div>` : ''}
+      ${renderEditPaymentModeField(tx.paymentMode, tx.paidMode, true, 'SALE')}
+      <div id="etxPaidAmtWrap" class="form-group" style="display:${isCredit ? 'none' : 'block'};">
+        <label class="form-label">Amount Received (₹ - Edit for Part Payment)</label>
+        <input type="number" id="etxPaidAmt" class="input-ctrl" value="${isCredit ? '' : curPaid}" step="1" oninput="recalcEditPopupTotal('SALE')"/>
+      </div>
     `;
   } else {
     dyn.innerHTML = `
@@ -4725,8 +4780,8 @@ function updateTransaction() {
   const date = document.getElementById('editTxDate').value;
   if (!date) return showToast('Date is required');
 
-  const isCredit = tx.paymentMode === 'Credit';
-  const selectedMode = isCredit ? 'Credit' : document.getElementById('etxMode').value;
+  const selectedMode = document.getElementById('etxMode').value;
+  const isCredit = selectedMode === 'Credit';
 
   if (tx.type === 'PURCHASE') {
     const mr = parseFloat(document.getElementById('etxMarketRate').value) || 0;
@@ -4756,7 +4811,11 @@ function updateTransaction() {
     tx.rate = mr - cm;
     tx.trays = tr;
     tx.amount = newTotal;
-    if (!isCredit) {
+    if (isCredit) {
+      tx.paymentMode = 'Credit';
+      tx.paidAmount = 0;
+      tx.paidMode = '';
+    } else {
       const isPart = newPaid !== newTotal;
       tx.paymentMode = isPart ? 'Part Payment' : selectedMode;
       tx.paidAmount = newPaid;
@@ -4789,7 +4848,11 @@ function updateTransaction() {
     tx.rate = rt;
     tx.roundOff = ro;
     tx.amount = newTotal;
-    if (!isCredit) {
+    if (isCredit) {
+      tx.paymentMode = 'Credit';
+      tx.paidAmount = 0;
+      tx.paidMode = '';
+    } else {
       const isPart = newPaid !== newTotal;
       tx.paymentMode = isPart ? 'Part Payment' : selectedMode;
       tx.paidAmount = newPaid;
@@ -5667,9 +5730,22 @@ async function syncNow(manual = false) {
     if (timeoutId) clearTimeout(timeoutId);
     const data = await res.json();
     if (data.status === 'ok') {
-      dirtyTx.forEach(t => { if (t.updatedAt === txSentStamp.get(t.id)) t.dirty = false; });
-      dirtyVendors.forEach(v => { if (v.updatedAt === vSentStamp.get(v.id)) v.dirty = false; });
-      dirtyShops.forEach(s => { if (s.updatedAt === sSentStamp.get(s.id)) s.dirty = false; });
+      const confirmedTxSet = Array.isArray(data.syncedTxIds) ? new Set(data.syncedTxIds) : null;
+      const confirmedVendorSet = Array.isArray(data.syncedVendorIds) ? new Set(data.syncedVendorIds) : null;
+      const confirmedShopSet = Array.isArray(data.syncedShopIds) ? new Set(data.syncedShopIds) : null;
+
+      dirtyTx.forEach(t => {
+        const serverConfirmed = confirmedTxSet ? confirmedTxSet.has(t.id) : txSentStamp.has(t.id);
+        if (serverConfirmed && t.updatedAt === txSentStamp.get(t.id)) t.dirty = false;
+      });
+      dirtyVendors.forEach(v => {
+        const serverConfirmed = confirmedVendorSet ? confirmedVendorSet.has(v.id) : vSentStamp.has(v.id);
+        if (serverConfirmed && v.updatedAt === vSentStamp.get(v.id)) v.dirty = false;
+      });
+      dirtyShops.forEach(s => {
+        const serverConfirmed = confirmedShopSet ? confirmedShopSet.has(s.id) : sSentStamp.has(s.id);
+        if (serverConfirmed && s.updatedAt === sSentStamp.get(s.id)) s.dirty = false;
+      });
       if (data.meta) applyMetaFromServer(data.meta);
       state.lastSyncAt = new Date().toISOString();
       state.lastSyncError = '';
@@ -6476,9 +6552,234 @@ function compressImageToJpegBase64(file, maxDim = 1024, quality = 0.72) {
   });
 }
 
-async function handleBulkPhotoSelected(inputEl) {
+let cropSourceImg = null;
+let cropRotationDeg = 0;
+let cropRectNorm = null; // { x, y, w, h } normalized 0..1
+let cropDragStart = null;
+let cropCanvasListenersBound = false;
+
+function startAiVoiceInput() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    return showToast('Voice input not supported in this browser');
+  }
+  const micBtn = document.getElementById('aiMicBtn');
+  const inputEl = document.getElementById('aiCommandInput');
+  try {
+    const rec = new SpeechRec();
+    rec.lang = 'en-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    if (micBtn) micBtn.textContent = '🔴';
+    showToast('Listening... speak your command');
+
+    rec.onresult = (event) => {
+      const transcript = event.results && event.results[0] && event.results[0][0]
+        ? event.results[0][0].transcript
+        : '';
+      if (transcript && inputEl) {
+        inputEl.value = transcript;
+        runHybridCommand();
+      }
+    };
+    rec.onerror = (event) => {
+      showToast('Voice error: ' + (event.error || 'try again'));
+    };
+    rec.onend = () => {
+      if (micBtn) micBtn.textContent = '🎤';
+    };
+    rec.start();
+  } catch (e) {
+    if (micBtn) micBtn.textContent = '🎤';
+    showToast('Could not start microphone');
+  }
+}
+
+function closePhotoCropModal() {
+  cropSourceImg = null;
+  cropRectNorm = null;
+  cropDragStart = null;
+  closeModal('photoCropModal');
+}
+
+function resetCropSelection() {
+  cropRectNorm = null;
+  drawPhotoCropCanvas();
+}
+
+function rotateCropImage(deltaDeg) {
+  cropRotationDeg = (cropRotationDeg + deltaDeg + 360) % 360;
+  cropRectNorm = null;
+  drawPhotoCropCanvas();
+}
+
+function drawPhotoCropCanvas() {
+  const canvas = document.getElementById('photoCropCanvas');
+  if (!canvas || !cropSourceImg) return;
+  const ctx = canvas.getContext('2d');
+  const rot = cropRotationDeg % 360;
+  const swap = rot === 90 || rot === 270;
+  const srcW = swap ? cropSourceImg.height : cropSourceImg.width;
+  const srcH = swap ? cropSourceImg.width : cropSourceImg.height;
+
+  const maxPreview = 720;
+  const scale = Math.min(1, maxPreview / Math.max(srcW, srcH));
+  canvas.width = Math.max(1, Math.round(srcW * scale));
+  canvas.height = Math.max(1, Math.round(srcH * scale));
+
+  ctx.save();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((rot * Math.PI) / 180);
+  const drawW = swap ? canvas.height : canvas.width;
+  const drawH = swap ? canvas.width : canvas.height;
+  ctx.drawImage(cropSourceImg, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.restore();
+
+  if (cropRectNorm && cropRectNorm.w > 0.02 && cropRectNorm.h > 0.02) {
+    const rx = Math.round(cropRectNorm.x * canvas.width);
+    const ry = Math.round(cropRectNorm.y * canvas.height);
+    const rw = Math.round(cropRectNorm.w * canvas.width);
+    const rh = Math.round(cropRectNorm.h * canvas.height);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.52)';
+    ctx.fillRect(0, 0, canvas.width, ry);
+    ctx.fillRect(0, ry + rh, canvas.width, canvas.height - (ry + rh));
+    ctx.fillRect(0, ry, rx, rh);
+    ctx.fillRect(rx + rw, ry, canvas.width - (rx + rw), rh);
+
+    ctx.strokeStyle = '#3898EC';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(rx, ry, rw, rh);
+  }
+}
+
+function bindCropCanvasEvents() {
+  if (cropCanvasListenersBound) return;
+  const canvas = document.getElementById('photoCropCanvas');
+  if (!canvas) return;
+  cropCanvasListenersBound = true;
+
+  const getNormPt = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+    };
+  };
+
+  const onStart = (e) => {
+    if (!cropSourceImg) return;
+    e.preventDefault();
+    cropDragStart = getNormPt(e);
+    cropRectNorm = { x: cropDragStart.x, y: cropDragStart.y, w: 0, h: 0 };
+    drawPhotoCropCanvas();
+  };
+  const onMove = (e) => {
+    if (!cropDragStart || !cropSourceImg) return;
+    e.preventDefault();
+    const pt = getNormPt(e);
+    cropRectNorm = {
+      x: Math.min(cropDragStart.x, pt.x),
+      y: Math.min(cropDragStart.y, pt.y),
+      w: Math.abs(pt.x - cropDragStart.x),
+      h: Math.abs(pt.y - cropDragStart.y)
+    };
+    drawPhotoCropCanvas();
+  };
+  const onEnd = () => {
+    cropDragStart = null;
+  };
+
+  canvas.addEventListener('mousedown', onStart);
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', onEnd);
+  canvas.addEventListener('touchstart', onStart, { passive: false });
+  canvas.addEventListener('touchmove', onMove, { passive: false });
+  canvas.addEventListener('touchend', onEnd);
+}
+
+function renderCroppedCompressedJpeg(applyCrop, maxDim = 1024, quality = 0.72) {
+  const rot = cropRotationDeg % 360;
+  const swap = rot === 90 || rot === 270;
+  const fullW = swap ? cropSourceImg.height : cropSourceImg.width;
+  const fullH = swap ? cropSourceImg.width : cropSourceImg.height;
+
+  const rotCanvas = document.createElement('canvas');
+  rotCanvas.width = fullW;
+  rotCanvas.height = fullH;
+  const rCtx = rotCanvas.getContext('2d');
+  rCtx.translate(fullW / 2, fullH / 2);
+  rCtx.rotate((rot * Math.PI) / 180);
+  const drawW = swap ? fullH : fullW;
+  const drawH = swap ? fullW : fullH;
+  rCtx.drawImage(cropSourceImg, -drawW / 2, -drawH / 2, drawW, drawH);
+
+  let sx = 0, sy = 0, sw = fullW, sh = fullH;
+  if (applyCrop && cropRectNorm && cropRectNorm.w > 0.04 && cropRectNorm.h > 0.04) {
+    sx = Math.round(cropRectNorm.x * fullW);
+    sy = Math.round(cropRectNorm.y * fullH);
+    sw = Math.max(1, Math.round(cropRectNorm.w * fullW));
+    sh = Math.max(1, Math.round(cropRectNorm.h * fullH));
+  }
+
+  let outW = sw;
+  let outH = sh;
+  if (Math.max(outW, outH) > maxDim) {
+    if (outW >= outH) {
+      outH = Math.round((outH * maxDim) / outW);
+      outW = maxDim;
+    } else {
+      outW = Math.round((outW * maxDim) / outH);
+      outH = maxDim;
+    }
+  }
+
+  const outCanvas = document.createElement('canvas');
+  outCanvas.width = outW;
+  outCanvas.height = outH;
+  outCanvas.getContext('2d').drawImage(rotCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
+  const dataUrl = outCanvas.toDataURL('image/jpeg', quality);
+  return {
+    dataUrl,
+    base64: dataUrl.split(',')[1],
+    mimeType: 'image/jpeg'
+  };
+}
+
+function handleBulkPhotoSelected(inputEl) {
   const file = inputEl.files && inputEl.files[0];
   if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      cropSourceImg = img;
+      cropRotationDeg = 0;
+      cropRectNorm = null;
+      cropDragStart = null;
+      bindCropCanvasEvents();
+      openModal('photoCropModal');
+      setTimeout(drawPhotoCropCanvas, 30);
+    };
+    img.onerror = () => showToast('Could not read selected image');
+    img.src = ev.target.result;
+  };
+  reader.onerror = () => showToast('Failed to open image file');
+  reader.readAsDataURL(file);
+}
+
+async function submitCroppedSheetPhoto(applyCrop) {
+  if (!cropSourceImg) return;
+  let compressed;
+  try {
+    compressed = renderCroppedCompressedJpeg(applyCrop, 1024, 0.72);
+  } catch (err) {
+    return showToast('Image crop failed');
+  }
+  closePhotoCropModal();
 
   document.getElementById('bulkScanLoading').style.display = 'block';
   document.getElementById('bulkReviewContent').style.display = 'none';
@@ -6486,7 +6787,6 @@ async function handleBulkPhotoSelected(inputEl) {
   openModal('bulkReviewModal');
 
   try {
-    const compressed = await compressImageToJpegBase64(file, 1024, 0.72);
     document.getElementById('bulkPhotoThumb').src = compressed.dataUrl;
     document.getElementById('bulkPhotoFull').src = compressed.dataUrl;
 
@@ -6654,10 +6954,21 @@ function renderBulkReviewRows() {
   let includedCount = 0;
   let warnCount = 0;
 
+  const runningShopDueMap = {};
   container.innerHTML = bulkReviewRows.map((r, idx) => {
     const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
+    if (r.shopId && runningShopDueMap[r.shopId] === undefined) {
+      runningShopDueMap[r.shopId] = Math.max(0, getShopBalance(r.shopId));
+    }
+    const priorDueForRow = r.shopId ? (runningShopDueMap[r.shopId] || 0) : 0;
+    const maxAllowedForRow = Math.round((priorDueForRow + net) * 100) / 100;
+    if (r.included && r.shopId) {
+      const paidForRow = r.paymentMode === 'Credit' ? 0 : (Number(r.paidAmount) || 0);
+      runningShopDueMap[r.shopId] = Math.max(0, Math.round((priorDueForRow + net - paidForRow) * 100) / 100);
+    }
+
     const hasShopIssue = !r.shopId;
-    const hasNumIssue = r.trays <= 0 || r.rate <= 0 || net <= 0 || (r.paymentMode !== 'Credit' && (r.paidAmount <= 0 || r.paidAmount > net));
+    const hasNumIssue = r.trays <= 0 || r.rate <= 0 || net <= 0 || (r.paymentMode !== 'Credit' && (r.paidAmount <= 0 || r.paidAmount > maxAllowedForRow));
     const needsCheck = r.included && (hasShopIssue || hasNumIssue || r.confidence === 'low');
     if (r.included) includedCount++;
     if (needsCheck) warnCount++;
@@ -6666,7 +6977,7 @@ function renderBulkReviewRows() {
       `<option value="${s.id}" ${s.id === r.shopId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
     ).join('');
 
-    const isPart = r.paymentMode !== 'Credit' && r.paidAmount > 0 && r.paidAmount < net;
+    const isPart = r.paymentMode !== 'Credit' && r.paidAmount > 0 && r.paidAmount !== net;
 
     return `
       <div class="bulk-row-card ${needsCheck ? 'needs-check' : ''} ${!r.included ? 'excluded' : ''}">
@@ -6736,20 +7047,36 @@ function commitBulkSales() {
   const toSave = bulkReviewRows.filter(r => r.included);
   if (toSave.length === 0) return showToast('Select at least 1 row to save');
 
+  const batchDueMap = {};
   for (let i = 0; i < toSave.length; i++) {
     const r = toSave[i];
     const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
     if (!r.shopId) return showToast(`Row has no matched Shop — select or create Shop first`);
     if (r.trays <= 0 || r.rate <= 0 || net <= 0) return showToast(`Check Trays & Rate (> 0) on all selected rows`);
-    if (r.paymentMode !== 'Credit' && (r.paidAmount <= 0 || r.paidAmount > net)) {
-      return showToast(`Check Amount Received on non-Credit rows (must be 1 to ${net})`);
+    if (batchDueMap[r.shopId] === undefined) {
+      batchDueMap[r.shopId] = Math.max(0, getShopBalance(r.shopId));
     }
+    const priorDue = batchDueMap[r.shopId];
+    const maxAllowed = Math.round((priorDue + net) * 100) / 100;
+    if (r.paymentMode !== 'Credit') {
+      if (r.paidAmount <= 0) {
+        return showToast(`Enter Amount Received (> ₹0) on non-Credit rows`);
+      }
+      if (r.paidAmount > maxAllowed) {
+        if (priorDue > 0) {
+          return showToast(`Amount received cannot exceed total shop outstanding (${fmtINR(maxAllowed)})`);
+        }
+        return showToast(`Amount received cannot exceed current bill amount (${fmtINR(net)})`);
+      }
+    }
+    const paidVal = r.paymentMode === 'Credit' ? 0 : r.paidAmount;
+    batchDueMap[r.shopId] = Math.max(0, Math.round((priorDue + net - paidVal) * 100) / 100);
   }
 
   toSave.forEach(r => {
     const shop = state.shops.find(s => s.id === r.shopId);
     const net = Math.max(0, Math.round(((r.trays * r.rate) - r.roundOff) * 100) / 100);
-    const isPart = r.paymentMode !== 'Credit' && r.paidAmount > 0 && r.paidAmount < net;
+    const isPart = r.paymentMode !== 'Credit' && r.paidAmount > 0 && r.paidAmount !== net;
     state.transactions.push({
       id: getNextInvoiceId(),
       date,
@@ -6809,7 +7136,7 @@ function pushHistoryState(kind, value) {
 }
 
 function getTopOpenOverlayId() {
-  const modals = ['verifyModal', 'bulkReviewModal', 'editTxModal', 'pinModal', 'manageModal', 'shopModal', 'vendorModal', 'expenseModal', 'stockModal'];
+  const modals = ['verifyModal', 'photoCropModal', 'bulkReviewModal', 'editTxModal', 'pinModal', 'manageModal', 'shopModal', 'vendorModal', 'expenseModal', 'stockModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && el.classList.contains('open')) return id;
