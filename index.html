@@ -1344,6 +1344,45 @@
       background: #2E220B;
       color: #FCD34D;
     }
+    html[data-theme="dark"] .chip-btn {
+      background: #1A2742;
+      color: #E6EDF7;
+      border-color: #2E446B;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    html[data-theme="dark"] .chip-btn:active {
+      background: #223354;
+    }
+    html[data-theme="dark"] .chip-btn.primary {
+      background: #1B3B66;
+      color: #63B3ED;
+      border-color: #339AF0;
+    }
+    html[data-theme="dark"] table.stmt-table tr.opening-row td {
+      background: #182C4C;
+      color: #63B3ED;
+      border-bottom-color: #2C4875;
+    }
+    html[data-theme="dark"] .modal-backdrop,
+    html[data-theme="dark"] .drawer-backdrop {
+      background: rgba(2, 6, 15, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    html[data-theme="dark"] .modal-box {
+      background: #18243C;
+      border: 1.5px solid #354E7A;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72);
+    }
+    html[data-theme="dark"] .side-drawer {
+      background: #162238;
+      border-right: 1.5px solid #354E7A;
+      box-shadow: 12px 0 44px rgba(0, 0, 0, 0.72);
+    }
+    html[data-theme="dark"] .close-btn {
+      background: #233352;
+      color: #E6EDF7;
+    }
 
     .theme-seg {
       display: grid;
@@ -1980,6 +2019,12 @@
           <textarea id="profTerms" class="input-ctrl" placeholder="1. Goods once sold will not be taken back.&#10;2. Subject to local jurisdiction."></textarea>
         </div>
 
+        <div class="form-group">
+          <label class="form-label">Opening Stock (Trays)</label>
+          <input type="number" id="profOpenStock" class="input-ctrl" placeholder="0" min="0" step="1" />
+          <div id="profOpenStockNote" style="font-size:11px;color:var(--text-muted);margin-top:4px;font-weight:600;"></div>
+        </div>
+
         <button type="button" class="btn-primary" onclick="saveCompanyProfile()">Save Company Profile</button>
       </div>
     </section>
@@ -2084,7 +2129,8 @@
       <button type="button" class="theme-seg-btn" data-theme-choice="dark" onclick="setThemePreference('dark')">Dark</button>
     </div>
 
-    <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">SECURITY & LOCK</div>
+    <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">APP & SECURITY</div>
+    <button class="drawer-item" onclick="checkForAppUpdate()"><span>↻ Check for App Update</span><span>v7.3</span></button>
     <button class="drawer-item" onclick="closeDrawer(); openPinSettingsModal()"><span>🔐 Change PIN / Fingerprint</span><span>›</span></button>
     <button class="drawer-item" onclick="closeDrawer(); lockApp()" style="color:var(--danger);"><span>🔒 Lock App Now</span><span>→</span></button>
   </aside>
@@ -2693,6 +2739,27 @@ function lockApp() {
   document.getElementById('lockScreen').classList.remove('hidden');
 }
 
+async function checkForAppUpdate() {
+  closeDrawer();
+  showToast('Checking for latest app version...');
+  try {
+    sessionStorage.setItem('TSR_SESSION_UNLOCKED', '1');
+  } catch (e) {}
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (e) {}
+  setTimeout(() => {
+    window.location.reload();
+  }, 350);
+}
+
 function applyTheme(mode) {
   const chosen = ['light', 'dark', 'system'].includes(mode) ? mode : 'system';
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2734,11 +2801,10 @@ function renderProfileCompletionBar() {
   if (!bar) return;
   const p = state.companyProfile || {};
   const checks = [
-    !!(p.name && p.name.trim() && p.name.trim().toLowerCase() !== 'tsr egg shop'),
+    !!(p.name && p.name.trim()),
     !!(p.address && p.address.trim()),
     !!(p.fssai && p.fssai.trim()),
-    !!(p.bank && p.bank.trim()),
-    !!(state.openingStockLocked || (Number(state.openingStockTrays) || 0) > 0)
+    !!(p.bank && p.bank.trim())
   ];
   const done = checks.filter(Boolean).length;
   const total = checks.length;
@@ -3074,6 +3140,17 @@ function loadCompanyProfileForm() {
   document.getElementById('profBank').value = p.bank || '';
   document.getElementById('profTerms').value = p.terms || '';
   document.getElementById('profNextInvSeq').value = (Number(state.lastInvoiceSeq) || 0) + 1;
+  const osInput = document.getElementById('profOpenStock');
+  const osNote = document.getElementById('profOpenStockNote');
+  if (osInput) {
+    osInput.value = Number(state.openingStockTrays) || 0;
+    osInput.disabled = !!state.openingStockLocked;
+    if (osNote) {
+      osNote.textContent = state.openingStockLocked
+        ? 'Locked after initial setup (use Side Menu → Opening Stock with PIN to modify).'
+        : 'Sets your initial egg tray balance before recorded purchases and sales.';
+    }
+  }
 }
 
 function saveCompanyProfile() {
@@ -3083,6 +3160,13 @@ function saveCompanyProfile() {
   const bank = document.getElementById('profBank').value.trim();
   const terms = document.getElementById('profTerms').value.trim();
   const nextSeq = Math.max(1, parseInt(document.getElementById('profNextInvSeq').value, 10) || 1);
+
+  if (!state.openingStockLocked) {
+    const osInput = document.getElementById('profOpenStock');
+    const newStock = Math.max(0, Math.round(parseFloat(osInput ? osInput.value : 0) || 0));
+    state.openingStockTrays = newStock;
+    if (newStock > 0) state.openingStockLocked = true;
+  }
 
   state.companyProfile = { name, address, fssai, bank, terms };
   state.lastInvoiceSeq = nextSeq - 1;
@@ -3971,25 +4055,22 @@ async function generateSalesInvoicePDF(tx) {
   const closingBalance = Math.round((prevDue + rawBillDiff) * 100) / 100;
 
   if (closingBalance > 0) {
-    const showBillBalanceLine = rawBillDiff > 0;
-    const ledgerH = showBillBalanceLine ? 26 : 21;
+    const ledgerH = 31;
     doc.setFillColor(20, 33, 61);
     doc.roundedRect(marginX, cursorY, contentW, ledgerH, 2.5, 2.5, 'F');
     doc.setTextColor(255, 255, 255);
 
     doc.setFont('GoogleSans', 'normal');
     doc.setFontSize(8.2);
-    doc.text('ACCOUNT LEDGER SUMMARY', pageW / 2, cursorY + 5.8, { align: 'center' });
+    doc.text('ACCOUNT LEDGER SUMMARY', pageW / 2, cursorY + 5.6, { align: 'center' });
 
     const leftX = marginX + 4;
-    doc.setFontSize(8.5);
-    doc.text(`Previous Outstanding: ${fmtINR(prevDue)}`, leftX, cursorY + 12.2);
-    let recRowY = cursorY + 17.6;
-    if (showBillBalanceLine) {
-      doc.text(`Current Bill Balance: ${fmtINR(rawBillDiff)}`, leftX, cursorY + 17.4);
-      recRowY = cursorY + 22.8;
-    }
+    doc.setFontSize(8.4);
+    doc.text(`Previous Outstanding: ${fmtINR(prevDue)}`, leftX, cursorY + 11.6);
+    doc.text(`Billed Value: ${fmtINR(netBill)}`, leftX, cursorY + 16.8);
+    doc.text(`Amount Received: ${fmtINR(paidToday)}`, leftX, cursorY + 22.0);
 
+    const recRowY = cursorY + 27.4;
     const recLabel = 'Total Receivable: ';
     const recAmtStr = fmtINR(closingBalance);
     doc.text(recLabel, leftX, recRowY);
