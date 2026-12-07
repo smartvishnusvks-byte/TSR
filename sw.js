@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tsr-egg-shop-v7';
+const CACHE_NAME = 'tsr-egg-shop-v7.2';
 const ASSETS = [
   './',
   './index.html',

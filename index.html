@@ -40,6 +40,32 @@
       --nav-height: 76px;
     }
 
+    html[data-theme="dark"] {
+      --bg: #0B1220;
+      --surface: #131D31;
+      --surface-soft: #19263F;
+      --primary: #339AF0;
+      --primary-light: #4DABF7;
+      --primary-grad: linear-gradient(135deg, #228BE6 0%, #1864AB 100%);
+      --primary-tint: #1B3354;
+      --text: #E6EDF7;
+      --text-muted: #94A3B8;
+      --border: #243452;
+      --success: #20C997;
+      --success-bg: #10332C;
+      --danger: #FF6B6B;
+      --danger-bg: #361821;
+      --warning: #FCC419;
+      --warning-bg: #332910;
+      --amber-text: #FBBF24;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    html {
+      overscroll-behavior-y: none;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -52,7 +78,9 @@
       color: var(--text);
       min-height: 100vh;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
       padding-bottom: calc(var(--nav-height) + 24px);
+      transition: background 0.18s ease, color 0.18s ease;
     }
 
     /* LOCK SCREEN */
@@ -1033,20 +1061,27 @@
       position: fixed;
       top: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(-80px);
+      transform: translateX(-50%) translateY(calc(-100% - 36px));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       background: #14213D;
       color: #FFFFFF;
       padding: 11px 18px;
-      border-radius: var(--radius-pill);
+      border-radius: 22px;
       font-size: 13px;
       font-weight: 700;
       z-index: 99999;
-      transition: transform 0.25s ease;
+      transition: transform 0.25s ease, opacity 0.22s ease, visibility 0.25s ease;
       box-shadow: 0 10px 24px rgba(0,0,0,0.2);
       max-width: 92vw;
       text-align: center;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
 
     .warning-banner {
       background: var(--warning-bg);
@@ -1255,6 +1290,84 @@
       margin-bottom: 3px;
     }
 
+
+    html[data-theme="dark"] #lockScreen {
+      background: linear-gradient(180deg, #0F1A2E 0%, #0B1220 100%);
+    }
+    html[data-theme="dark"] .app-header {
+      background: rgba(11, 18, 32, 0.92);
+    }
+    html[data-theme="dark"] .chrome-tabs {
+      background: #1A2740;
+    }
+    html[data-theme="dark"] .input-ctrl:disabled,
+    html[data-theme="dark"] .bulk-mini-input:disabled {
+      background: #10192B;
+      color: #64748B;
+    }
+    html[data-theme="dark"] .stat-card {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    html[data-theme="dark"] .stat-card.sales-card {
+      background: linear-gradient(135deg, #102B26 0%, #143A33 100%);
+    }
+    html[data-theme="dark"] .stat-card.purchase-card {
+      background: linear-gradient(135deg, #10243C 0%, #153152 100%);
+    }
+    html[data-theme="dark"] .stat-card.collection-card {
+      background: linear-gradient(135deg, #2E2410 0%, #3D2F14 100%);
+    }
+    html[data-theme="dark"] .stat-card.expense-card {
+      background: linear-gradient(135deg, #32161E 0%, #441C27 100%);
+    }
+    html[data-theme="dark"] .stat-card.stock-card {
+      background: linear-gradient(135deg, #21193B 0%, #2C2150 100%);
+    }
+    html[data-theme="dark"] .stat-sub {
+      color: #CBD5E1;
+    }
+    html[data-theme="dark"] .calc-box {
+      background: linear-gradient(135deg, #13233A 0%, #172B47 100%);
+      border-color: #27436B;
+    }
+    html[data-theme="dark"] .ai-command-wrap {
+      border-color: #263859;
+    }
+    html[data-theme="dark"] .ai-result-card {
+      background: #122136;
+      border-color: #253E61;
+    }
+    html[data-theme="dark"] .bulk-row-card.needs-check {
+      background: #2A2210;
+    }
+    html[data-theme="dark"] .warning-banner {
+      background: #2E220B;
+      color: #FCD34D;
+    }
+
+    .theme-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .theme-seg-btn {
+      padding: 9px 6px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .theme-seg-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
   </style>
 </head>
 <body>
@@ -1371,6 +1484,17 @@
         <button class="chip-btn" onclick="openExpenseModal()">+ Add Expense</button>
         <button class="chip-btn" onclick="switchPage('sales')">+ New Sale</button>
         <button class="chip-btn" onclick="switchPage('purchase')">+ New Purchase</button>
+      </div>
+
+      <!-- MINIMAL PROFILE COMPLETION STATUS BAR (AUTO-HIDES AT 100%) -->
+      <div id="profileSetupBar" onclick="switchPage('profile')" style="display:none;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:10px 14px;margin-bottom:12px;box-shadow:var(--shadow-card);cursor:pointer;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;">
+          <span id="profileSetupText">Profile Setup: 0% complete</span>
+          <span style="color:var(--primary);font-weight:800;">Complete ›</span>
+        </div>
+        <div style="height:5px;background:var(--border);border-radius:999px;overflow:hidden;margin-top:7px;">
+          <div id="profileSetupFill" style="height:100%;width:0%;background:var(--primary-grad);border-radius:999px;transition:width 0.25s ease;"></div>
+        </div>
       </div>
 
       <!-- COLORFUL STOCK ON HAND CARD -->
@@ -1863,6 +1987,7 @@
 
   <!-- PINNED FOOTER BAR FOR STATEMENTS -->
   <div id="pinnedFooter" class="pinned-footer">
+    <div id="pinnedModeSplit" style="display:none;font-size:11px;font-weight:700;color:#CBD5E1;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.14);justify-content:space-between;gap:6px;flex-wrap:wrap;"></div>
     <div class="pinned-grid" id="pinnedFooterContent"></div>
   </div>
 
@@ -1952,6 +2077,13 @@
     <button class="drawer-item" onclick="verifyLocalVsCloud()"><span>🔍 Verify Local vs. Cloud Sync</span><span>✓</span></button>
     <button class="drawer-item" onclick="restoreFromCloud()"><span>☁ Restore from Cloud</span><span>↓</span></button>
 
+    <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:14px 0 6px;">APPEARANCE & THEME</div>
+    <div class="theme-seg" id="themeSelectorGroup">
+      <button type="button" class="theme-seg-btn" data-theme-choice="system" onclick="setThemePreference('system')">System</button>
+      <button type="button" class="theme-seg-btn" data-theme-choice="light" onclick="setThemePreference('light')">Light</button>
+      <button type="button" class="theme-seg-btn" data-theme-choice="dark" onclick="setThemePreference('dark')">Dark</button>
+    </div>
+
     <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">SECURITY & LOCK</div>
     <button class="drawer-item" onclick="closeDrawer(); openPinSettingsModal()"><span>🔐 Change PIN / Fingerprint</span><span>›</span></button>
     <button class="drawer-item" onclick="closeDrawer(); lockApp()" style="color:var(--danger);"><span>🔒 Lock App Now</span><span>→</span></button>
@@ -2004,7 +2136,7 @@
   </div>
 
   <!-- MODAL: ADD / EDIT EXPENSE -->
-  <div id="expenseModal" class="modal-backdrop">
+  <div id="expenseModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('expenseModal')">
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="expModalTitle">Add Expense</h3>
@@ -2262,6 +2394,7 @@ let state = {
   openingStockLocked: false,
   carryoverStockTrays: 0,
   lastInvoiceSeq: 0,
+  themeMode: 'system',
   companyProfile: {
     name: 'TSR Egg Shop',
     address: '',
@@ -2417,7 +2550,7 @@ function getEffectivePaid(tx) {
 function getUnpaidDelta(tx) {
   const amt = Number(tx.amount) || 0;
   if (tx.paymentMode === 'Credit') return amt;
-  if (tx.paymentMode === 'Part Payment') return Math.max(0, amt - (Number(tx.paidAmount) || 0));
+  if (tx.paymentMode === 'Part Payment') return Math.round((amt - (Number(tx.paidAmount) || 0)) * 100) / 100;
   return 0;
 }
 
@@ -2471,11 +2604,17 @@ function saveState() {
   updateSyncBadge();
 }
 
+let toastHideTimer = null;
 function showToast(msg) {
   const t = document.getElementById('toast');
+  if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2800);
+  if (toastHideTimer) clearTimeout(toastHideTimer);
+  toastHideTimer = setTimeout(() => {
+    t.classList.remove('show');
+    toastHideTimer = null;
+  }, 2800);
 }
 
 /* =========================================================
@@ -2543,13 +2682,75 @@ function clearPin() {
 function unlockApp() {
   enteredPin = '';
   renderPinDots();
+  try { sessionStorage.setItem('TSR_SESSION_UNLOCKED', '1'); } catch (e) {}
   document.getElementById('lockScreen').classList.add('hidden');
 }
 
 function lockApp() {
   enteredPin = '';
   renderPinDots();
+  try { sessionStorage.removeItem('TSR_SESSION_UNLOCKED'); } catch (e) {}
   document.getElementById('lockScreen').classList.remove('hidden');
+}
+
+function applyTheme(mode) {
+  const chosen = ['light', 'dark', 'system'].includes(mode) ? mode : 'system';
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = chosen === 'dark' || (chosen === 'system' && prefersDark);
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0B1220' : '#1C7ED6');
+
+  document.querySelectorAll('#themeSelectorGroup .theme-seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.themeChoice === chosen);
+  });
+}
+
+function setThemePreference(mode) {
+  state.themeMode = ['light', 'dark', 'system'].includes(mode) ? mode : 'system';
+  saveState();
+  applyTheme(state.themeMode);
+  const labels = { system: 'System Default', light: 'Light', dark: 'Dark' };
+  showToast('Theme: ' + (labels[state.themeMode] || 'System Default'));
+}
+
+if (window.matchMedia) {
+  const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const handleSystemThemeChange = () => {
+    if ((state.themeMode || 'system') === 'system') {
+      applyTheme('system');
+    }
+  };
+  if (darkMediaQuery.addEventListener) {
+    darkMediaQuery.addEventListener('change', handleSystemThemeChange);
+  } else if (darkMediaQuery.addListener) {
+    darkMediaQuery.addListener(handleSystemThemeChange);
+  }
+}
+
+function renderProfileCompletionBar() {
+  const bar = document.getElementById('profileSetupBar');
+  if (!bar) return;
+  const p = state.companyProfile || {};
+  const checks = [
+    !!(p.name && p.name.trim() && p.name.trim().toLowerCase() !== 'tsr egg shop'),
+    !!(p.address && p.address.trim()),
+    !!(p.fssai && p.fssai.trim()),
+    !!(p.bank && p.bank.trim()),
+    !!(state.openingStockLocked || (Number(state.openingStockTrays) || 0) > 0)
+  ];
+  const done = checks.filter(Boolean).length;
+  const total = checks.length;
+  const pct = Math.round((done / total) * 100);
+
+  if (done >= total) {
+    bar.style.display = 'none';
+    return;
+  }
+  bar.style.display = 'block';
+  document.getElementById('profileSetupText').textContent = `Profile Setup: ${pct}% (${done}/${total}) — Tap to finish`;
+  document.getElementById('profileSetupFill').style.width = `${pct}%`;
 }
 
 async function toggleBiometricSetup() {
@@ -2698,12 +2899,13 @@ function updateAppPin() {
 /* =========================================================
    BALANCE, STOCK & LATEST NET PURCHASE RATE CALCULATIONS
    ========================================================= */
-function getVendorBalance(vendorId, upToDate = null) {
+function getVendorBalance(vendorId, upToDate = null, excludeTxId = null) {
   const v = state.vendors.find(x => x.id === vendorId && !isDeletedTx(x));
   if (!v) return 0;
   let bal = (Number(v.openingBalance) || 0) + (Number(v.carryoverBalance) || 0);
   state.transactions.forEach(tx => {
     if (isDeletedTx(tx) || tx.partyId !== vendorId) return;
+    if (excludeTxId && tx.id === excludeTxId) return;
     if (upToDate && tx.date >= upToDate) return;
     if (tx.type === 'PURCHASE') {
       bal += getUnpaidDelta(tx);
@@ -3079,6 +3281,7 @@ function applyTodaysRateToForms() {
 }
 
 function renderDashboard() {
+  renderProfileCompletionBar();
   const today = todayStr();
   document.getElementById('heroRateDisplay').innerHTML = `${fmtINR(state.todaysRate || 0)} <small>/ tray</small>`;
 
@@ -3430,17 +3633,23 @@ function savePurchase() {
   const total = calcPurchaseTotal();
   if (total <= 0) return showToast('Total bill must be greater than ₹0');
 
+  const priorVendorDue = Math.max(0, getVendorBalance(vendorId));
+  const maxAllowedPay = Math.round((priorVendorDue + total) * 100) / 100;
+
   if (mode !== 'Credit') {
     if (rawPaid === '' || paidNow <= 0) {
       return showToast('Enter amount paid for Cash/UPI/Bank, or switch mode to Credit');
     }
-    if (paidNow > total) {
-      return showToast('Paid Now cannot exceed Total Bill');
+    if (paidNow > maxAllowedPay) {
+      if (priorVendorDue > 0) {
+        return showToast(`Amount paid cannot exceed total vendor payable (${fmtINR(maxAllowedPay)})`);
+      }
+      return showToast(`Amount paid cannot exceed current bill amount (${fmtINR(total)})`);
     }
   }
 
   const vendor = state.vendors.find(v => v.id === vendorId);
-  const isPart = mode !== 'Credit' && paidNow > 0 && paidNow < total;
+  const isPart = mode !== 'Credit' && paidNow > 0 && paidNow !== total;
 
   state.transactions.push({
     id: genId('PUR'),
@@ -3573,17 +3782,23 @@ function saveSale(shareInvoiceAfter = false) {
   const net = calcSalesTotal();
   if (net <= 0) return showToast('Net bill must be greater than ₹0');
 
+  const priorShopDue = Math.max(0, getShopBalance(shopId));
+  const maxAllowedCollect = Math.round((priorShopDue + net) * 100) / 100;
+
   if (mode !== 'Credit') {
     if (rawPaid === '' || paidNow <= 0) {
       return showToast('Enter amount received for Cash/UPI/Bank, or switch mode to Credit');
     }
-    if (paidNow > net) {
-      return showToast('Paid Now cannot exceed Net Bill');
+    if (paidNow > maxAllowedCollect) {
+      if (priorShopDue > 0) {
+        return showToast(`Amount received cannot exceed total shop outstanding (${fmtINR(maxAllowedCollect)})`);
+      }
+      return showToast(`Amount received cannot exceed current bill amount (${fmtINR(net)})`);
     }
   }
 
   const shop = state.shops.find(s => s.id === shopId);
-  const isPart = mode !== 'Credit' && paidNow > 0 && paidNow < net;
+  const isPart = mode !== 'Credit' && paidNow > 0 && paidNow !== net;
   const invId = getNextInvoiceId();
 
   const saleRecord = {
@@ -3698,7 +3913,7 @@ async function generateSalesInvoicePDF(tx) {
   const gross = Math.round(trays * rate * 100) / 100;
   const netBill = Number(tx.amount) || 0;
   const paidToday = getEffectivePaid(tx);
-  const currentBillDue = Math.max(0, Math.round((netBill - paidToday) * 100) / 100);
+  const rawBillDiff = Math.round((netBill - paidToday) * 100) / 100;
 
   const itemRows = [
     ['1', 'Eggs (30-Egg Tray)', String(trays), fmtINR(rate), fmtINR(gross)]
@@ -3715,12 +3930,14 @@ async function generateSalesInvoicePDF(tx) {
     [
       { content: 'Amount received', colSpan: 4, styles: { halign: 'right' } },
       { content: fmtINR(paidToday), styles: { halign: 'right' } }
-    ],
-    [
-      { content: 'Balance Amount', colSpan: 4, styles: { halign: 'right' } },
-      { content: fmtINR(currentBillDue), styles: { halign: 'right' } }
     ]
   ];
+  if (rawBillDiff > 0) {
+    footRows.push([
+      { content: 'Balance Amount', colSpan: 4, styles: { halign: 'right' } },
+      { content: fmtINR(rawBillDiff), styles: { halign: 'right' } }
+    ]);
+  }
 
   doc.autoTable({
     startY: billToY + 18,
@@ -3751,10 +3968,11 @@ async function generateSalesInvoicePDF(tx) {
   cursorY += (wordsLines.length * 3.8) + 4;
 
   const prevDue = getShopBalance(tx.partyId, null, tx.id);
-  const closingBalance = Math.round((prevDue + currentBillDue) * 100) / 100;
+  const closingBalance = Math.round((prevDue + rawBillDiff) * 100) / 100;
 
-  if (prevDue !== 0 || closingBalance !== 0) {
-    const ledgerH = 26;
+  if (closingBalance > 0) {
+    const showBillBalanceLine = rawBillDiff > 0;
+    const ledgerH = showBillBalanceLine ? 26 : 21;
     doc.setFillColor(20, 33, 61);
     doc.roundedRect(marginX, cursorY, contentW, ledgerH, 2.5, 2.5, 'F');
     doc.setTextColor(255, 255, 255);
@@ -3766,17 +3984,21 @@ async function generateSalesInvoicePDF(tx) {
     const leftX = marginX + 4;
     doc.setFontSize(8.5);
     doc.text(`Previous Outstanding: ${fmtINR(prevDue)}`, leftX, cursorY + 12.2);
-    doc.text(`Current Bill Balance: ${fmtINR(currentBillDue)}`, leftX, cursorY + 17.4);
+    let recRowY = cursorY + 17.6;
+    if (showBillBalanceLine) {
+      doc.text(`Current Bill Balance: ${fmtINR(rawBillDiff)}`, leftX, cursorY + 17.4);
+      recRowY = cursorY + 22.8;
+    }
 
     const recLabel = 'Total Receivable: ';
     const recAmtStr = fmtINR(closingBalance);
-    doc.text(recLabel, leftX, cursorY + 22.8);
+    doc.text(recLabel, leftX, recRowY);
     const recAmtX = leftX + doc.getTextWidth(recLabel);
 
     doc.setFont('GoogleSans', 'bold');
     doc.setDrawColor(255, 255, 255);
     doc.setLineWidth(0.24);
-    doc.text(recAmtStr, recAmtX, cursorY + 22.8, { renderingMode: 'fillThenStroke' });
+    doc.text(recAmtStr, recAmtX, recRowY, { renderingMode: 'fillThenStroke' });
     doc.setFont('GoogleSans', 'normal');
     doc.setLineWidth(0.2);
 
@@ -4437,7 +4659,14 @@ function updateTransaction() {
     if (!isCredit) {
       newPaid = parseFloat(document.getElementById('etxPaidAmt').value) || 0;
       if (newPaid <= 0) return showToast('Amount Paid must be > ₹0');
-      if (newPaid > newTotal) return showToast('Amount Paid cannot exceed Total Bill');
+      const priorVendorDue = Math.max(0, getVendorBalance(tx.partyId, null, tx.id));
+      const maxAllowedPay = Math.round((priorVendorDue + newTotal) * 100) / 100;
+      if (newPaid > maxAllowedPay) {
+        if (priorVendorDue > 0) {
+          return showToast(`Amount paid cannot exceed total vendor payable (${fmtINR(maxAllowedPay)})`);
+        }
+        return showToast(`Amount paid cannot exceed current bill amount (${fmtINR(newTotal)})`);
+      }
     }
 
     tx.date = date;
@@ -4447,7 +4676,7 @@ function updateTransaction() {
     tx.trays = tr;
     tx.amount = newTotal;
     if (!isCredit) {
-      const isPart = newPaid < newTotal;
+      const isPart = newPaid !== newTotal;
       tx.paymentMode = isPart ? 'Part Payment' : selectedMode;
       tx.paidAmount = newPaid;
       tx.paidMode = selectedMode;
@@ -4464,7 +4693,14 @@ function updateTransaction() {
     if (!isCredit) {
       newPaid = parseFloat(document.getElementById('etxPaidAmt').value) || 0;
       if (newPaid <= 0) return showToast('Amount Received must be > ₹0');
-      if (newPaid > newTotal) return showToast('Amount Received cannot exceed Net Bill');
+      const priorShopDue = Math.max(0, getShopBalance(tx.partyId, null, tx.id));
+      const maxAllowedCollect = Math.round((priorShopDue + newTotal) * 100) / 100;
+      if (newPaid > maxAllowedCollect) {
+        if (priorShopDue > 0) {
+          return showToast(`Amount received cannot exceed total shop outstanding (${fmtINR(maxAllowedCollect)})`);
+        }
+        return showToast(`Amount received cannot exceed current bill amount (${fmtINR(newTotal)})`);
+      }
     }
 
     tx.date = date;
@@ -4473,7 +4709,7 @@ function updateTransaction() {
     tx.roundOff = ro;
     tx.amount = newTotal;
     if (!isCredit) {
-      const isPart = newPaid < newTotal;
+      const isPart = newPaid !== newTotal;
       tx.paymentMode = isPart ? 'Part Payment' : selectedMode;
       tx.paidAmount = newPaid;
       tx.paidMode = selectedMode;
@@ -4607,7 +4843,12 @@ async function renderStatement() {
   const thead = document.getElementById('stmtThead');
   const tbody = document.getElementById('stmtTbody');
   const footer = document.getElementById('pinnedFooterContent');
+  const modeSplitEl = document.getElementById('pinnedModeSplit');
   const cloudNotice = document.getElementById('cloudNotice');
+  if (modeSplitEl) {
+    modeSplitEl.style.display = 'none';
+    modeSplitEl.innerHTML = '';
+  }
 
   // SHOP OUTSTANDING SUMMARY REPORT
   if (tab === 'shop' && filterVal === '__OUTSTANDING__') {
@@ -4777,6 +5018,7 @@ async function renderStatement() {
       .sort((a, b) => a.date.localeCompare(b.date));
 
     let totalTrays = 0, totalBilled = 0, totalReceived = 0, running = openBal;
+    let cashColl = 0, upiColl = 0, bankColl = 0;
     thead.innerHTML = isSingleShop
       ? `<tr><th>Date</th><th>Shop / Details</th><th class="num">Trays</th><th class="num">Bill</th><th class="num">Received</th><th class="num">Balance</th></tr>`
       : `<tr><th>Date</th><th>Shop / Details</th><th class="num">Trays</th><th class="num">Bill</th><th class="num">Received</th></tr>`;
@@ -4811,6 +5053,12 @@ async function renderStatement() {
         totalTrays += tr;
         totalBilled += bill;
         totalReceived += rec;
+        if (rec > 0) {
+          const collMode = isSale ? (r.paymentMode === 'Part Payment' ? (r.paidMode || 'Cash') : r.paymentMode) : r.paymentMode;
+          if (collMode === 'Cash') cashColl += rec;
+          else if (collMode === 'UPI') upiColl += rec;
+          else if (collMode === 'Bank Transfer') bankColl += rec;
+        }
         if (isSale) running += getUnpaidDelta(r);
         if (!isSale) running -= amt;
 
@@ -4848,6 +5096,15 @@ async function renderStatement() {
     tbody.innerHTML = bodyHtml;
     document.getElementById('stmtRowCount').textContent = `${rows.length} entries`;
 
+    if (modeSplitEl) {
+      modeSplitEl.style.display = 'flex';
+      modeSplitEl.innerHTML = `
+        <span>Cash: <strong style="color:#69DB7C;">${fmtINR(cashColl)}</strong></span>
+        <span>UPI: <strong style="color:#4DABF7;">${fmtINR(upiColl)}</strong></span>
+        <span>Bank: <strong style="color:#FFD43B;">${fmtINR(bankColl)}</strong></span>
+      `;
+    }
+
     if (isSingleShop) {
       footer.innerHTML = `
         <div class="pinned-item"><small>Trays</small><strong>${totalTrays}</strong></div>
@@ -4860,7 +5117,10 @@ async function renderStatement() {
         period: `${fmtDateDMY(fromDate)} to ${fmtDateDMY(toDate)}`,
         headers: ['Date', 'Shop / Details', 'Trays', 'Bill', 'Received', 'Balance'],
         rows: pdfRows,
-        foot: [['TOTAL', '', String(totalTrays), fmtINR(totalBilled), fmtINR(totalReceived), fmtINR(running)]]
+        foot: [
+          ['TOTAL', '', String(totalTrays), fmtINR(totalBilled), fmtINR(totalReceived), fmtINR(running)],
+          ['COLLECTION SPLIT', `Cash: ${fmtINR(cashColl)}`, `UPI: ${fmtINR(upiColl)}`, `Bank: ${fmtINR(bankColl)}`, '', '']
+        ]
       };
     } else {
       footer.innerHTML = `
@@ -4873,7 +5133,10 @@ async function renderStatement() {
         period: `${fmtDateDMY(fromDate)} to ${fmtDateDMY(toDate)}`,
         headers: ['Date', 'Shop / Details', 'Trays', 'Bill', 'Received'],
         rows: pdfRows,
-        foot: [['TOTAL', '', String(totalTrays), fmtINR(totalBilled), fmtINR(totalReceived)]]
+        foot: [
+          ['TOTAL', '', String(totalTrays), fmtINR(totalBilled), fmtINR(totalReceived)],
+          ['COLLECTION SPLIT', `Cash: ${fmtINR(cashColl)}`, `UPI: ${fmtINR(upiColl)}`, `Bank: ${fmtINR(bankColl)}`, '']
+        ]
       };
     }
   } else if (tab === 'vendor') {
@@ -6104,7 +6367,7 @@ function toggleBulkPhotoZoom() {
   document.getElementById('bulkPhotoFull').classList.toggle('open');
 }
 
-function compressImageToJpegBase64(file, maxDim = 1400, quality = 0.82) {
+function compressImageToJpegBase64(file, maxDim = 1024, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Could not read image'));
@@ -6142,7 +6405,7 @@ async function handleBulkPhotoSelected(inputEl) {
   openModal('bulkReviewModal');
 
   try {
-    const compressed = await compressImageToJpegBase64(file, 1400, 0.82);
+    const compressed = await compressImageToJpegBase64(file, 1024, 0.72);
     document.getElementById('bulkPhotoThumb').src = compressed.dataUrl;
     document.getElementById('bulkPhotoFull').src = compressed.dataUrl;
 
@@ -6455,8 +6718,91 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+let handlingPopstate = false;
+
+function pushHistoryState(kind, value) {
+  if (handlingPopstate || !window.history || !window.history.pushState) return;
+  try {
+    window.history.pushState({ tsrKind: kind, tsrVal: value }, '');
+  } catch (e) {}
+}
+
+function getTopOpenOverlayId() {
+  const modals = ['verifyModal', 'bulkReviewModal', 'editTxModal', 'pinModal', 'manageModal', 'shopModal', 'vendorModal', 'expenseModal', 'stockModal'];
+  for (const id of modals) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains('open')) return id;
+  }
+  const drawer = document.getElementById('sideDrawer');
+  if (drawer && drawer.classList.contains('open')) return 'sideDrawer';
+  return null;
+}
+
+window.addEventListener('popstate', () => {
+  handlingPopstate = true;
+  try {
+    const openOverlay = getTopOpenOverlayId();
+    if (openOverlay === 'sideDrawer') {
+      closeDrawer();
+      return;
+    }
+    if (openOverlay === 'bulkReviewModal') {
+      closeBulkReviewModal();
+      return;
+    }
+    if (openOverlay === 'editTxModal') {
+      discardAndCloseEditModal();
+      return;
+    }
+    if (openOverlay) {
+      closeModal(openOverlay);
+      return;
+    }
+    const activePage = document.querySelector('.page.active');
+    if (activePage && activePage.id !== 'page-home') {
+      switchPage('home');
+      return;
+    }
+  } finally {
+    handlingPopstate = false;
+  }
+});
+
+const _origSwitchPage = switchPage;
+switchPage = function(page) {
+  const prevId = document.querySelector('.page.active')?.id || 'page-home';
+  _origSwitchPage(page);
+  if (!handlingPopstate && prevId === 'page-home' && page !== 'home') {
+    pushHistoryState('page', page);
+  }
+};
+
+const _origOpenDrawer = openDrawer;
+openDrawer = function() {
+  _origOpenDrawer();
+  applyTheme(state.themeMode || 'system');
+  if (!handlingPopstate) pushHistoryState('drawer', 'open');
+};
+
+const _origOpenModal = openModal;
+openModal = function(id) {
+  _origOpenModal(id);
+  if (!handlingPopstate) pushHistoryState('modal', id);
+};
+
 (function init() {
   loadState();
+  applyTheme(state.themeMode || 'system');
+  try {
+    if (sessionStorage.getItem('TSR_SESSION_UNLOCKED') === '1') {
+      document.getElementById('lockScreen').classList.add('hidden');
+    }
+  } catch (e) {}
+  try {
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({ tsrKind: 'page', tsrVal: 'home' }, '');
+    }
+  } catch (e) {}
   const today = todayStr();
   ['purDate', 'vpayDate', 'salDate', 'spayDate', 'stmtFromDate', 'stmtToDate'].forEach(id => {
     const el = document.getElementById(id);
