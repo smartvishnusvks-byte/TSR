@@ -2019,10 +2019,22 @@
           <textarea id="profTerms" class="input-ctrl" placeholder="1. Goods once sold will not be taken back.&#10;2. Subject to local jurisdiction."></textarea>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">Opening Stock (Trays)</label>
-          <input type="number" id="profOpenStock" class="input-ctrl" placeholder="0" min="0" step="1" />
-          <div id="profOpenStockNote" style="font-size:11px;color:var(--text-muted);margin-top:4px;font-weight:600;"></div>
+        <div style="border-top:1px solid var(--border);margin:14px 0 12px;padding-top:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:800;color:var(--text-muted);letter-spacing:0.3px;">OPENING STOCK SETUP</span>
+            <button type="button" id="profUnlockStockBtn" class="inline-link-btn" style="display:none;" onclick="requestUnlockProfileOpeningStock()">🔓 Unlock to Edit</button>
+          </div>
+          <div class="row-2">
+            <div class="form-group" style="margin-bottom:6px;">
+              <label class="form-label">Opening Stock (Trays)</label>
+              <input type="number" id="profOpenStock" class="input-ctrl" placeholder="0" min="0" step="1" />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label class="form-label">Opening Rate (₹/Tray)</label>
+              <input type="number" id="profOpenStockRate" class="input-ctrl" placeholder="0 (Auto)" min="0" step="0.5" />
+            </div>
+          </div>
+          <div id="profOpenStockNote" style="font-size:11px;color:var(--text-muted);margin-bottom:10px;font-weight:600;"></div>
         </div>
 
         <button type="button" class="btn-primary" onclick="saveCompanyProfile()">Save Company Profile</button>
@@ -2086,7 +2098,6 @@
     <button class="drawer-item" onclick="closeDrawer(); openManageModal('vendors')"><span>🚚 Manage Vendors</span><span>›</span></button>
     <button class="drawer-item" onclick="closeDrawer(); openManageModal('shops')"><span>🏪 Manage Shops</span><span>›</span></button>
     <button class="drawer-item" onclick="closeDrawer(); openManageModal('categories')"><span>🏷 Expense Categories</span><span>›</span></button>
-    <button class="drawer-item" onclick="closeDrawer(); openStockModal()"><span>📦 Opening Stock (Trays)</span><span id="drawerOpenStockVal">0</span></button>
 
     <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">NECC AUTO RATE (E2NECC.COM)</div>
     <div class="form-group">
@@ -2130,7 +2141,7 @@
     </div>
 
     <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin:16px 0 6px;">APP & SECURITY</div>
-    <button class="drawer-item" onclick="checkForAppUpdate()"><span>↻ Check for App Update</span><span>v7.4</span></button>
+    <button class="drawer-item" onclick="checkForAppUpdate()"><span>↻ Check for App Update</span><span>v7.5</span></button>
     <button class="drawer-item" onclick="closeDrawer(); openPinSettingsModal()"><span>🔐 Change PIN / Fingerprint</span><span>›</span></button>
     <button class="drawer-item" onclick="closeDrawer(); lockApp()" style="color:var(--danger);"><span>🔒 Lock App Now</span><span>→</span></button>
   </aside>
@@ -2153,31 +2164,6 @@
       <button type="button" id="verifyBioBtn" class="btn-secondary" style="width:100%;margin-top:10px;display:none;" onclick="verifyWithFingerprint()">
         👆 Verify with Fingerprint
       </button>
-    </div>
-  </div>
-
-  <!-- MODAL: OPENING STOCK (LOCKED ONCE ENTERED) -->
-  <div id="stockModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3>Opening Stock (Trays)</h3>
-        <button class="close-btn" onclick="closeModal('stockModal')">✕</button>
-      </div>
-      <div id="stockLockNotice" class="warning-banner" style="display:none;">
-        🔒 Opening Stock is locked after initial setup. Verify PIN or Fingerprint to edit.
-      </div>
-      <div class="form-group">
-        <label class="form-label">Starting Stock in Hand (Trays)</label>
-        <input type="number" id="openingStockInput" class="input-ctrl" placeholder="0" step="1" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Opening Stock Net Purchase Rate (₹/Tray - Optional)</label>
-        <input type="number" id="openingStockRateInput" class="input-ctrl" placeholder="Leave 0 to use latest net purchase rate" step="0.5" />
-      </div>
-      <button type="button" id="unlockStockBtn" class="btn-secondary" style="width:100%;margin-bottom:10px;display:none;" onclick="requestUnlockOpeningStock()">
-        🔓 Unlock to Edit Opening Stock
-      </button>
-      <button type="button" id="saveStockBtn" class="btn-primary" onclick="saveOpeningStock()">Save & Lock Opening Stock</button>
     </div>
   </div>
 
@@ -2765,6 +2751,10 @@ function lockApp() {
 }
 
 async function checkForAppUpdate() {
+  if (!navigator.onLine) {
+    showToast('You are offline — connect to internet to check for updates');
+    return;
+  }
   closeDrawer();
   showToast('Checking for latest app version...');
   try {
@@ -2826,7 +2816,6 @@ function renderProfileCompletionBar() {
   if (!bar) return;
   const p = state.companyProfile || {};
   const checks = [
-    !!(p.name && p.name.trim()),
     !!(p.address && p.address.trim()),
     !!(p.fssai && p.fssai.trim()),
     !!(p.bank && p.bank.trim())
@@ -3168,15 +3157,25 @@ function loadCompanyProfileForm() {
   document.getElementById('profTerms').value = p.terms || '';
   document.getElementById('profNextInvSeq').value = (Number(state.lastInvoiceSeq) || 0) + 1;
   const osInput = document.getElementById('profOpenStock');
+  const osRateInput = document.getElementById('profOpenStockRate');
+  const osUnlockBtn = document.getElementById('profUnlockStockBtn');
   const osNote = document.getElementById('profOpenStockNote');
+  const isLocked = !!state.openingStockLocked;
   if (osInput) {
     osInput.value = Number(state.openingStockTrays) || 0;
-    osInput.disabled = !!state.openingStockLocked;
-    if (osNote) {
-      osNote.textContent = state.openingStockLocked
-        ? 'Locked after initial setup (use Side Menu → Opening Stock with PIN to modify).'
-        : 'Sets your initial egg tray balance before recorded purchases and sales.';
-    }
+    osInput.disabled = isLocked;
+  }
+  if (osRateInput) {
+    osRateInput.value = Number(state.openingStockRate) || '';
+    osRateInput.disabled = isLocked;
+  }
+  if (osUnlockBtn) {
+    osUnlockBtn.style.display = isLocked ? 'inline-block' : 'none';
+  }
+  if (osNote) {
+    osNote.textContent = isLocked
+      ? '🔒 Locked after initial setup. Tap "Unlock to Edit" (PIN/Fingerprint required) to modify.'
+      : 'Sets your initial egg tray balance & rate (locks automatically once saved).';
   }
 }
 
@@ -3188,11 +3187,14 @@ function saveCompanyProfile() {
   const terms = document.getElementById('profTerms').value.trim();
   const nextSeq = Math.max(1, parseInt(document.getElementById('profNextInvSeq').value, 10) || 1);
 
-  if (!state.openingStockLocked) {
-    const osInput = document.getElementById('profOpenStock');
-    const newStock = Math.max(0, Math.round(parseFloat(osInput ? osInput.value : 0) || 0));
+  const osInput = document.getElementById('profOpenStock');
+  const osRateInput = document.getElementById('profOpenStockRate');
+  if (osInput && !osInput.disabled) {
+    const newStock = Math.max(0, Math.round(parseFloat(osInput.value) || 0));
+    const newRate = Math.max(0, parseFloat(osRateInput ? osRateInput.value : 0) || 0);
     state.openingStockTrays = newStock;
-    if (newStock > 0) state.openingStockLocked = true;
+    state.openingStockRate = newRate;
+    state.openingStockLocked = true;
   }
 
   state.companyProfile = { name, address, fssai, bank, terms };
@@ -3211,7 +3213,6 @@ function openDrawer() {
   document.getElementById('saveUrlBtn').style.display = 'none';
 
   document.getElementById('neccZoneSelect').value = state.neccZone || 'Chennai (CC)';
-  document.getElementById('drawerOpenStockVal').textContent = `${state.openingStockTrays || 0} Trays ${state.openingStockLocked ? '🔒' : '›'}`;
   const errEl = document.getElementById('syncErrorBanner');
   if (state.lastSyncError) {
     errEl.style.display = 'block';
@@ -3259,44 +3260,19 @@ function closeModal(id) {
   document.getElementById(id).classList.remove('open');
 }
 
-/* OPENING STOCK (LOCKED ONCE SAVED, PIN/BIO TO UNLOCK) */
-function openStockModal() {
-  const traysEl = document.getElementById('openingStockInput');
-  const rateEl = document.getElementById('openingStockRateInput');
-  traysEl.value = state.openingStockTrays || 0;
-  rateEl.value = state.openingStockRate || '';
-
-  const isLocked = !!state.openingStockLocked;
-  traysEl.disabled = isLocked;
-  rateEl.disabled = isLocked;
-  document.getElementById('stockLockNotice').style.display = isLocked ? 'block' : 'none';
-  document.getElementById('unlockStockBtn').style.display = isLocked ? 'block' : 'none';
-  document.getElementById('saveStockBtn').style.display = isLocked ? 'none' : 'block';
-  openModal('stockModal');
-}
-
-function requestUnlockOpeningStock() {
+/* OPENING STOCK UNLOCK INSIDE COMPANY PROFILE (PIN/BIO PROTECTED) */
+function requestUnlockProfileOpeningStock() {
   requestSecurityVerify('Verify PIN or Fingerprint to edit Opening Stock.', () => {
-    document.getElementById('openingStockInput').disabled = false;
-    document.getElementById('openingStockRateInput').disabled = false;
-    document.getElementById('stockLockNotice').style.display = 'none';
-    document.getElementById('unlockStockBtn').style.display = 'none';
-    document.getElementById('saveStockBtn').style.display = 'block';
-    document.getElementById('openingStockInput').focus();
+    const osInput = document.getElementById('profOpenStock');
+    const osRateInput = document.getElementById('profOpenStockRate');
+    const osUnlockBtn = document.getElementById('profUnlockStockBtn');
+    const osNote = document.getElementById('profOpenStockNote');
+    if (osInput) osInput.disabled = false;
+    if (osRateInput) osRateInput.disabled = false;
+    if (osUnlockBtn) osUnlockBtn.style.display = 'none';
+    if (osNote) osNote.textContent = 'Unlocked — edit Trays or Rate and tap Save Company Profile to lock again.';
+    if (osInput) osInput.focus();
   }, false);
-}
-
-function saveOpeningStock() {
-  const val = parseFloat(document.getElementById('openingStockInput').value) || 0;
-  const rate = parseFloat(document.getElementById('openingStockRateInput').value) || 0;
-  state.openingStockTrays = Math.max(0, val);
-  state.openingStockRate = Math.max(0, rate);
-  state.openingStockLocked = true;
-  saveState();
-  triggerImmediateSync();
-  closeModal('stockModal');
-  renderDashboard();
-  showToast('Opening Stock Saved & Locked 🔒');
 }
 
 /* =========================================================
@@ -6752,6 +6728,7 @@ function renderCroppedCompressedJpeg(applyCrop, maxDim = 1024, quality = 0.72) {
 function handleBulkPhotoSelected(inputEl) {
   const file = inputEl.files && inputEl.files[0];
   if (!file) return;
+  inputEl.value = '';
   const reader = new FileReader();
   reader.onload = (ev) => {
     const img = new Image();
@@ -7136,7 +7113,7 @@ function pushHistoryState(kind, value) {
 }
 
 function getTopOpenOverlayId() {
-  const modals = ['verifyModal', 'photoCropModal', 'bulkReviewModal', 'editTxModal', 'pinModal', 'manageModal', 'shopModal', 'vendorModal', 'expenseModal', 'stockModal'];
+  const modals = ['verifyModal', 'photoCropModal', 'bulkReviewModal', 'editTxModal', 'pinModal', 'manageModal', 'shopModal', 'vendorModal', 'expenseModal'];
   for (const id of modals) {
     const el = document.getElementById(id);
     if (el && el.classList.contains('open')) return id;
